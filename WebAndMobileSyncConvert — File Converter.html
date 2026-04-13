@@ -1,0 +1,3231 @@
+<!DOCTYPE html>
+<!-- saved from url=(0053)file:///C:/Users/My%20PC/Downloads/SyncConvert_4.html -->
+<html lang="en"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="SyncConvert">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#0c0c0e">
+<meta name="description" content="Serverless file converter — 100% offline, no sign-up">
+<title>SyncConvert</title>
+<link rel="preconnect" href="https://fonts.googleapis.com/">
+<link href="./WebAndMobileSyncConvert — File Converter_files/css2" rel="stylesheet">
+
+<script src="./WebAndMobileSyncConvert — File Converter_files/pdf.min.js.download"></script>
+<script src="./WebAndMobileSyncConvert — File Converter_files/jszip.min.js.download"></script>
+<script src="./WebAndMobileSyncConvert — File Converter_files/papaparse.min.js.download"></script>
+<script src="./WebAndMobileSyncConvert — File Converter_files/xlsx.full.min.js.download"></script>
+<script src="./WebAndMobileSyncConvert — File Converter_files/tesseract.min.js.download"></script>
+
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+:root {
+  /* iOS Dark palette */
+  --bg:          #000000;
+  --bg2:         #0c0c0e;
+  --surface:     #1c1c1e;
+  --surface2:    #2c2c2e;
+  --surface3:    #3a3a3c;
+  --border:      rgba(255,255,255,0.08);
+  --border2:     rgba(255,255,255,0.14);
+  --text:        #ffffff;
+  --text2:       rgba(255,255,255,0.6);
+  --text3:       rgba(255,255,255,0.35);
+  --accent:      #0a84ff;   /* iOS blue */
+  --accent-g:    #30d158;   /* iOS green */
+  --accent-y:    #ffd60a;   /* iOS yellow */
+  --accent-r:    #ff453a;   /* iOS red */
+  --accent-p:    #bf5af2;   /* iOS purple */
+  --accent-o:    #ff9f0a;   /* iOS orange */
+  --accent-t:    #64d2ff;   /* iOS teal */
+  --safe-top:    env(safe-area-inset-top, 44px);
+  --safe-bot:    env(safe-area-inset-bottom, 34px);
+  --safe-l:      env(safe-area-inset-left, 0px);
+  --safe-r:      env(safe-area-inset-right, 0px);
+  --tab-h:       83px;
+  --r:           16px;
+  --r-lg:        20px;
+  --r-sm:        12px;
+  --r-xs:        8px;
+  --font:        -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Inter', sans-serif;
+  --font-mono:   'SF Mono', SFMono-Regular, ui-monospace, monospace;
+}
+
+/* Light mode */
+body.light {
+  --bg: #f2f2f7; --bg2: #ffffff; --surface: #ffffff;
+  --surface2: #f2f2f7; --surface3: #e5e5ea;
+  --border: rgba(0,0,0,0.06); --border2: rgba(0,0,0,0.12);
+  --text: #000000; --text2: rgba(0,0,0,0.55); --text3: rgba(0,0,0,0.3);
+}
+
+html { font-size: 16px; -webkit-text-size-adjust: 100%; }
+
+body {
+  font-family: var(--font);
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh; min-height: 100dvh;
+  max-width: 430px;
+  margin: 0 auto;
+  display: flex; flex-direction: column;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ── STATUS BAR SPACER ── */
+.status-bar-spacer {
+  height: var(--safe-top);
+  background: var(--bg2);
+  flex-shrink: 0;
+}
+
+/* ── TOP NAV BAR (iOS style) ── */
+.topbar {
+  background: rgba(28,28,30,0.82);
+  -webkit-backdrop-filter: blur(30px) saturate(1.8);
+  backdrop-filter: blur(30px) saturate(1.8);
+  border-bottom: 0.5px solid var(--border);
+  padding: 12px 20px 10px;
+  display: flex; align-items: center; justify-content: space-between;
+  position: sticky; top: 0; z-index: 100;
+  flex-shrink: 0;
+}
+body.light .topbar {
+  background: rgba(242,242,247,0.82);
+}
+.topbar-logo {
+  display: flex; align-items: center; gap: 10px;
+}
+.topbar-icon {
+  width: 32px; height: 32px; border-radius: 8px;
+  background: var(--accent);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 16px;
+}
+.topbar-title {
+  font-size: 17px; font-weight: 700; letter-spacing: -0.3px;
+}
+.topbar-title span { color: var(--accent); }
+.topbar-pill {
+  font-size: 11px; font-weight: 600;
+  color: var(--accent-g);
+  background: rgba(48,209,88,0.12);
+  padding: 4px 10px; border-radius: 20px;
+  letter-spacing: -0.1px;
+}
+
+/* ── SCROLL CONTENT ── */
+.content {
+  flex: 1;
+  overflow-y: auto;
+  overflow-x: hidden;
+  -webkit-overflow-scrolling: touch;
+  padding: 16px 16px calc(var(--tab-h) + 8px);
+  overscroll-behavior-y: contain;
+}
+.view { display: none; }
+.view.active { display: block; }
+
+/* ── PAGE HEADER ── */
+.page-header { margin-bottom: 20px; padding-top: 4px; }
+.page-title {
+  font-size: 28px; font-weight: 700;
+  letter-spacing: -0.6px; line-height: 1.15;
+}
+.page-sub { font-size: 14px; color: var(--text2); margin-top: 4px; }
+
+/* ── INSET GROUPED (iOS settings style) ── */
+.ios-group { margin-bottom: 36px; }
+.ios-group-label {
+  font-size: 13px; font-weight: 400; color: var(--text2);
+  text-transform: uppercase; letter-spacing: 0.4px;
+  padding: 0 4px; margin-bottom: 8px;
+}
+.ios-list {
+  background: var(--surface);
+  border-radius: var(--r);
+  overflow: hidden;
+}
+.ios-row {
+  display: flex; align-items: center;
+  padding: 13px 16px;
+  border-bottom: 0.5px solid var(--border);
+  gap: 14px;
+  min-height: 52px;
+  cursor: pointer;
+  transition: background 0.15s;
+  -webkit-user-select: none;
+}
+.ios-row:last-child { border-bottom: none; }
+.ios-row:active { background: var(--surface2); }
+.ios-row-icon {
+  width: 30px; height: 30px; border-radius: 7px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 16px; flex-shrink: 0;
+}
+.ios-row-body { flex: 1; min-width: 0; }
+.ios-row-title { font-size: 17px; font-weight: 400; }
+.ios-row-sub { font-size: 13px; color: var(--text2); margin-top: 1px; }
+.ios-row-right { display: flex; align-items: center; gap: 6px; color: var(--text3); }
+.ios-chevron { font-size: 14px; color: var(--text3); }
+.ios-value { font-size: 17px; color: var(--text2); }
+
+/* iOS Toggle */
+.ios-toggle {
+  width: 51px; height: 31px; border-radius: 16px;
+  background: var(--surface3); border: none; cursor: pointer;
+  position: relative; transition: background 0.25s;
+  flex-shrink: 0; -webkit-appearance: none;
+}
+.ios-toggle.on { background: var(--accent-g); }
+.ios-toggle::after {
+  content: '';
+  position: absolute; top: 2px; left: 2px;
+  width: 27px; height: 27px; border-radius: 50%;
+  background: white;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.4);
+  transition: left 0.25s cubic-bezier(0.34,1.4,0.64,1);
+}
+.ios-toggle.on::after { left: 22px; }
+
+/* iOS Select */
+.ios-select {
+  background: transparent; border: none;
+  color: var(--accent); font-size: 17px;
+  cursor: pointer; font-family: var(--font);
+  -webkit-appearance: none;
+}
+
+/* ── DROP ZONE ── */
+.drop-zone {
+  background: var(--surface);
+  border: 1.5px dashed var(--border2);
+  border-radius: var(--r-lg);
+  padding: 40px 24px;
+  text-align: center;
+  cursor: pointer;
+  transition: all 0.2s;
+  position: relative; overflow: hidden;
+  margin-bottom: 16px;
+}
+.drop-zone::before {
+  content: '';
+  position: absolute; inset: 0;
+  background: radial-gradient(ellipse at 50% 0%, rgba(10,132,255,0.06) 0%, transparent 70%);
+  pointer-events: none;
+}
+.drop-zone.drag-over {
+  border-color: var(--accent);
+  background: rgba(10,132,255,0.06);
+}
+.dz-icon {
+  font-size: 52px; display: block;
+  margin-bottom: 14px;
+  filter: drop-shadow(0 4px 16px rgba(10,132,255,0.3));
+}
+.dz-title { font-size: 17px; font-weight: 600; margin-bottom: 6px; }
+.dz-sub { font-size: 14px; color: var(--text2); line-height: 1.5; }
+
+/* ── iOS PRIMARY BUTTON ── */
+.btn-primary {
+  display: flex; align-items: center; justify-content: center; gap: 8px;
+  width: 100%; padding: 16px;
+  background: var(--accent); color: #fff;
+  border: none; border-radius: var(--r);
+  font-size: 17px; font-weight: 600;
+  cursor: pointer; font-family: var(--font);
+  transition: opacity 0.15s, transform 0.1s;
+  -webkit-user-select: none;
+  letter-spacing: -0.2px;
+}
+.btn-primary:active { opacity: 0.7; transform: scale(0.98); }
+.btn-primary:disabled { opacity: 0.35; }
+.btn-secondary {
+  display: flex; align-items: center; justify-content: center; gap: 8px;
+  width: 100%; padding: 14px;
+  background: var(--surface2); color: var(--text);
+  border: none; border-radius: var(--r);
+  font-size: 15px; font-weight: 500;
+  cursor: pointer; font-family: var(--font);
+  transition: opacity 0.15s; margin-top: 10px;
+  -webkit-user-select: none;
+}
+.btn-secondary:active { opacity: 0.6; }
+.btn-danger-full {
+  display: flex; align-items: center; justify-content: center;
+  width: 100%; padding: 14px;
+  background: rgba(255,69,58,0.12); color: var(--accent-r);
+  border: none; border-radius: var(--r);
+  font-size: 15px; font-weight: 500;
+  cursor: pointer; margin-top: 10px; font-family: var(--font);
+}
+.btn-danger-full:active { opacity: 0.6; }
+.btn-inline {
+  padding: 8px 16px;
+  background: var(--surface2); color: var(--accent);
+  border: none; border-radius: 20px;
+  font-size: 14px; font-weight: 600;
+  cursor: pointer; font-family: var(--font);
+  -webkit-user-select: none;
+}
+.btn-inline:active { opacity: 0.6; }
+
+/* ── FILE CARD ── */
+.file-card {
+  background: var(--surface);
+  border-radius: var(--r);
+  padding: 14px 16px;
+  display: flex; align-items: center; gap: 14px;
+  margin-bottom: 14px;
+  border: 0.5px solid var(--border);
+}
+.file-ext-badge {
+  width: 46px; height: 54px; border-radius: 10px;
+  background: var(--surface2);
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  flex-shrink: 0; position: relative;
+  border: 0.5px solid var(--border2);
+}
+.file-ext-icon { font-size: 22px; }
+.file-ext-label {
+  font-size: 9px; font-weight: 700; font-family: var(--font-mono);
+  color: var(--accent); margin-top: 2px; letter-spacing: 0.5px;
+}
+.file-card-info { flex: 1; min-width: 0; }
+.file-card-name {
+  font-size: 15px; font-weight: 500;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.file-card-size { font-size: 13px; color: var(--text2); margin-top: 3px; }
+.file-card-remove {
+  background: var(--surface2); border: none;
+  color: var(--text3); cursor: pointer;
+  width: 28px; height: 28px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 13px; flex-shrink: 0;
+  transition: background 0.15s;
+}
+.file-card-remove:active { background: var(--surface3); }
+
+/* ── FORMAT PICKER ── */
+.format-section-title {
+  font-size: 13px; font-weight: 600; color: var(--text2);
+  text-transform: uppercase; letter-spacing: 0.5px;
+  margin-bottom: 10px; padding-left: 4px;
+}
+.format-list {
+  display: flex; flex-direction: column; gap: 0;
+  background: var(--surface);
+  border-radius: var(--r); overflow: hidden;
+  margin-bottom: 16px;
+}
+.format-row {
+  display: flex; align-items: center;
+  padding: 14px 16px;
+  border-bottom: 0.5px solid var(--border);
+  cursor: pointer; gap: 14px;
+  transition: background 0.15s;
+  -webkit-user-select: none;
+  position: relative;
+}
+.format-row:last-child { border-bottom: none; }
+.format-row:active { background: var(--surface2); }
+.format-row.selected { background: rgba(10,132,255,0.08); }
+.format-row-from {
+  font-size: 12px; font-weight: 700; font-family: var(--font-mono);
+  color: var(--accent-t); background: rgba(100,210,255,0.1);
+  padding: 4px 8px; border-radius: 6px; flex-shrink: 0; min-width: 44px;
+  text-align: center;
+}
+.format-row-arrow { font-size: 12px; color: var(--text3); flex-shrink: 0; }
+.format-row-to {
+  font-size: 12px; font-weight: 700; font-family: var(--font-mono);
+  color: var(--accent-g); background: rgba(48,209,88,0.1);
+  padding: 4px 8px; border-radius: 6px; flex-shrink: 0; min-width: 44px;
+  text-align: center;
+}
+.format-row-desc { flex: 1; font-size: 14px; color: var(--text2); }
+.format-row-check {
+  width: 22px; height: 22px; border-radius: 50%;
+  background: var(--accent); color: white;
+  display: none; align-items: center; justify-content: center;
+  font-size: 12px; font-weight: 700; flex-shrink: 0;
+}
+.format-row.selected .format-row-check { display: flex; }
+
+/* ── PROGRESS ── */
+.progress-card {
+  background: var(--surface);
+  border-radius: var(--r); padding: 16px;
+  margin-bottom: 14px;
+}
+.progress-header {
+  display: flex; justify-content: space-between;
+  font-size: 14px; color: var(--text2); margin-bottom: 10px;
+}
+.progress-header span:last-child { color: var(--accent); font-weight: 600; }
+.progress-track {
+  height: 4px; background: var(--surface2);
+  border-radius: 4px; overflow: hidden;
+}
+.progress-fill {
+  height: 100%; border-radius: 4px;
+  background: linear-gradient(90deg, var(--accent), var(--accent-t));
+  width: 0%; transition: width 0.3s;
+}
+
+/* ── STATUS BANNERS ── */
+.banner {
+  border-radius: var(--r-sm); padding: 14px 16px;
+  display: flex; align-items: flex-start; gap: 10px;
+  margin-bottom: 14px; font-size: 14px; line-height: 1.5;
+}
+.banner-success { background: rgba(48,209,88,0.1); color: var(--accent-g); }
+.banner-error   { background: rgba(255,69,58,0.1);  color: var(--accent-r); }
+.banner-info    { background: rgba(10,132,255,0.1);  color: var(--accent); }
+.banner-warning { background: rgba(255,159,10,0.1);  color: var(--accent-o); }
+
+/* ── TOOL CARDS ── */
+.tools-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 16px; }
+.tool-card {
+  background: var(--surface);
+  border-radius: var(--r-lg);
+  padding: 18px 16px 16px;
+  cursor: pointer;
+  transition: transform 0.15s, opacity 0.15s;
+  -webkit-user-select: none;
+  border: 0.5px solid var(--border);
+  position: relative; overflow: hidden;
+}
+.tool-card:active { transform: scale(0.96); opacity: 0.85; }
+.tool-card-glow {
+  position: absolute; top: -20px; right: -20px;
+  width: 80px; height: 80px; border-radius: 50%;
+  opacity: 0.08;
+}
+.tool-card.blue .tool-card-glow   { background: var(--accent); }
+.tool-card.green .tool-card-glow  { background: var(--accent-g); }
+.tool-card.purple .tool-card-glow { background: var(--accent-p); }
+.tool-card.orange .tool-card-glow { background: var(--accent-o); }
+.tool-card.teal .tool-card-glow   { background: var(--accent-t); }
+.tool-card.yellow .tool-card-glow { background: var(--accent-y); }
+
+.tool-icon-wrap {
+  width: 46px; height: 46px; border-radius: 12px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 22px; margin-bottom: 12px;
+}
+.tool-card.blue .tool-icon-wrap   { background: rgba(10,132,255,0.15); }
+.tool-card.green .tool-icon-wrap  { background: rgba(48,209,88,0.15); }
+.tool-card.purple .tool-icon-wrap { background: rgba(191,90,242,0.15); }
+.tool-card.orange .tool-icon-wrap { background: rgba(255,159,10,0.15); }
+.tool-card.teal .tool-icon-wrap   { background: rgba(100,210,255,0.15); }
+.tool-card.yellow .tool-icon-wrap { background: rgba(255,214,10,0.15); }
+
+.tool-name { font-size: 15px; font-weight: 600; margin-bottom: 3px; }
+.tool-desc { font-size: 12px; color: var(--text2); line-height: 1.4; }
+.tool-tag {
+  display: inline-block; margin-top: 8px;
+  font-size: 10px; font-weight: 600; font-family: var(--font-mono);
+  padding: 2px 7px; border-radius: 5px;
+  background: var(--surface2); color: var(--text3);
+  letter-spacing: 0.3px;
+}
+
+/* ── BATCH ── */
+.batch-file-item {
+  background: var(--surface);
+  border-radius: var(--r-sm);
+  padding: 12px 14px;
+  display: flex; align-items: center; gap: 12px;
+  margin-bottom: 8px; border: 0.5px solid var(--border);
+}
+.batch-file-icon { font-size: 22px; flex-shrink: 0; }
+.batch-file-name { flex: 1; font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.batch-file-status { font-size: 16px; flex-shrink: 0; }
+.batch-file-remove { background: none; border: none; color: var(--text3); cursor: pointer; font-size: 16px; padding: 4px; }
+
+.format-chip-row { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; }
+.format-chip {
+  padding: 8px 16px;
+  background: var(--surface); color: var(--text2);
+  border: 0.5px solid var(--border);
+  border-radius: 20px; font-size: 14px; font-weight: 500;
+  cursor: pointer; transition: all 0.15s; font-family: var(--font-mono);
+}
+.format-chip.selected {
+  background: rgba(10,132,255,0.15);
+  color: var(--accent); border-color: var(--accent);
+}
+.format-chip:active { opacity: 0.6; }
+
+/* ── HISTORY ── */
+.history-item {
+  background: var(--surface);
+  border-radius: var(--r-sm);
+  padding: 13px 16px;
+  display: flex; align-items: center; gap: 13px;
+  margin-bottom: 8px; border: 0.5px solid var(--border);
+}
+.history-file-icon { font-size: 26px; flex-shrink: 0; }
+.history-info { flex: 1; min-width: 0; }
+.history-name { font-size: 15px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.history-meta { font-size: 12px; color: var(--text2); margin-top: 3px; }
+.history-badge {
+  font-size: 12px; font-weight: 600; padding: 4px 10px;
+  border-radius: 20px; flex-shrink: 0;
+}
+.badge-done { background: rgba(48,209,88,0.12); color: var(--accent-g); }
+.badge-fail { background: rgba(255,69,58,0.12); color: var(--accent-r); }
+
+/* ── STATS ── */
+.stats-row { display: grid; grid-template-columns: repeat(3,1fr); gap: 10px; margin-bottom: 20px; }
+.stat-card {
+  background: var(--surface); border-radius: var(--r);
+  padding: 16px 12px; text-align: center;
+  border: 0.5px solid var(--border);
+}
+.stat-val { font-size: 26px; font-weight: 700; letter-spacing: -0.5px; }
+.stat-lbl { font-size: 12px; color: var(--text2); margin-top: 3px; }
+
+/* ── ACCORDION ── */
+.accordion-wrap {
+  background: var(--surface);
+  border-radius: var(--r);
+  overflow: hidden;
+  margin-top: 8px;
+  border: 0.5px solid var(--border);
+}
+.accordion-btn {
+  width: 100%; background: none; border: none; cursor: pointer;
+  padding: 16px; display: flex; align-items: center; gap: 14px;
+  text-align: left; -webkit-user-select: none;
+  transition: background 0.15s;
+}
+.accordion-btn:active { background: var(--surface2); }
+.accordion-btn-icon {
+  width: 34px; height: 34px; border-radius: 8px;
+  background: rgba(10,132,255,0.15);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 18px; flex-shrink: 0;
+}
+.accordion-btn-body { flex: 1; }
+.accordion-btn-title { font-size: 16px; font-weight: 600; color: var(--text); }
+.accordion-btn-sub { font-size: 13px; color: var(--text2); margin-top: 2px; }
+.accordion-chevron {
+  font-size: 18px; color: var(--text3); flex-shrink: 0;
+  transition: transform 0.3s cubic-bezier(0.34,1.2,0.64,1);
+}
+.accordion-chevron.open { transform: rotate(90deg); }
+
+.accordion-content {
+  max-height: 0; overflow: hidden;
+  transition: max-height 0.4s cubic-bezier(0.4,0,0.2,1);
+  border-top: 0px solid var(--border);
+}
+.accordion-content.open {
+  max-height: 800px;
+  border-top: 0.5px solid var(--border);
+}
+.accordion-inner { padding: 16px; }
+
+.acc-cat { margin-bottom: 16px; }
+.acc-cat:last-child { margin-bottom: 0; }
+.acc-cat-label {
+  font-size: 11px; font-weight: 700; color: var(--text3);
+  text-transform: uppercase; letter-spacing: 0.8px;
+  margin-bottom: 8px; display: flex; align-items: center; gap: 5px;
+}
+.acc-rows { display: flex; flex-direction: column; gap: 5px; }
+.acc-row {
+  display: flex; align-items: center; gap: 8px;
+  background: var(--surface2); border-radius: var(--r-xs);
+  padding: 9px 12px;
+}
+.acc-from {
+  font-size: 11px; font-weight: 700; font-family: var(--font-mono);
+  color: var(--accent-t); min-width: 52px;
+}
+.acc-arrow { font-size: 11px; color: var(--text3); }
+.acc-to { font-size: 11px; font-family: var(--font-mono); color: var(--accent-g); flex: 1; }
+.acc-sep { height: 0.5px; background: var(--border); margin: 10px 0; }
+.acc-footer-note {
+  font-size: 12px; color: var(--text3);
+  display: flex; align-items: center; gap: 6px; padding-top: 10px;
+  border-top: 0.5px solid var(--border);
+}
+.acc-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--accent-g); flex-shrink: 0; }
+
+/* ── BOTTOM TAB BAR (iOS) ── */
+.tabbar {
+  position: fixed; bottom: 0; left: 50%; transform: translateX(-50%);
+  width: 100%; max-width: 430px;
+  background: rgba(28,28,30,0.82);
+  -webkit-backdrop-filter: blur(30px) saturate(1.8);
+  backdrop-filter: blur(30px) saturate(1.8);
+  border-top: 0.5px solid var(--border);
+  padding-bottom: var(--safe-bot);
+  display: flex;
+  z-index: 100; flex-shrink: 0;
+}
+body.light .tabbar { background: rgba(242,242,247,0.9); }
+.tab-btn {
+  flex: 1; padding: 10px 4px 4px;
+  background: none; border: none; cursor: pointer;
+  display: flex; flex-direction: column; align-items: center; gap: 3px;
+  -webkit-user-select: none; transition: opacity 0.1s;
+  min-height: 49px;
+}
+.tab-btn:active { opacity: 0.5; }
+.tab-icon {
+  font-size: 22px; line-height: 1;
+  transition: transform 0.2s cubic-bezier(0.34,1.4,0.64,1);
+}
+.tab-btn.active .tab-icon { transform: scale(1.15); }
+.tab-label { font-size: 10px; font-weight: 500; color: var(--text3); letter-spacing: 0.1px; }
+.tab-btn.active .tab-label { color: var(--accent); }
+.tab-btn.active .tab-icon-svg { filter: none; }
+
+/* ── SHEETS (iOS modal) ── */
+.sheet-overlay {
+  position: fixed; inset: 0; z-index: 200;
+  background: rgba(0,0,0,0.5);
+  opacity: 0; pointer-events: none;
+  transition: opacity 0.3s;
+  -webkit-backdrop-filter: blur(2px);
+  backdrop-filter: blur(2px);
+}
+.sheet-overlay.open { opacity: 1; pointer-events: all; }
+.sheet {
+  position: absolute; bottom: 0; left: 50%;
+  transform: translateX(-50%) translateY(100%);
+  width: 100%; max-width: 430px;
+  background: var(--surface);
+  border-radius: 20px 20px 0 0;
+  padding: 0 0 calc(var(--safe-bot) + 16px);
+  transition: transform 0.38s cubic-bezier(0.34,1.1,0.64,1);
+  max-height: 90dvh; overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+}
+.sheet-overlay.open .sheet { transform: translateX(-50%) translateY(0); }
+.sheet-handle-wrap {
+  padding: 12px 0 8px;
+  display: flex; justify-content: center;
+  position: sticky; top: 0;
+  background: var(--surface);
+  border-radius: 20px 20px 0 0;
+  z-index: 1;
+}
+.sheet-handle {
+  width: 36px; height: 5px; border-radius: 3px;
+  background: var(--surface3);
+}
+.sheet-header {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 0 20px 16px;
+}
+.sheet-title { font-size: 20px; font-weight: 700; }
+.sheet-close {
+  width: 30px; height: 30px; border-radius: 50%;
+  background: var(--surface2); border: none; cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 14px; color: var(--text2); flex-shrink: 0;
+}
+.sheet-close:active { opacity: 0.6; }
+.sheet-body { padding: 0 20px; }
+
+/* ── OCR RESULT ── */
+.ocr-result {
+  background: var(--surface2);
+  border-radius: var(--r-sm);
+  padding: 14px; font-family: var(--font-mono);
+  font-size: 13px; line-height: 1.7; color: var(--text);
+  max-height: 180px; overflow-y: auto;
+  white-space: pre-wrap; margin-bottom: 14px;
+  border: 0.5px solid var(--border);
+}
+
+/* ── SLIDER ── */
+.slider-wrap { margin: 14px 0; }
+.slider-header { display: flex; justify-content: space-between; font-size: 14px; color: var(--text2); margin-bottom: 10px; }
+.slider-header span:last-child { font-weight: 600; color: var(--text); }
+input[type=range] { width: 100%; accent-color: var(--accent); height: 4px; border-radius: 4px; }
+
+/* ── MERGE LIST ── */
+.merge-item {
+  background: var(--surface2); border-radius: var(--r-xs);
+  padding: 11px 13px; display: flex; align-items: center; gap: 10px;
+  margin-bottom: 7px;
+}
+.merge-handle { color: var(--text3); font-size: 16px; }
+.merge-name { flex: 1; font-size: 13px; font-family: var(--font-mono); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* ── METADATA ── */
+.meta-row {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 11px 0; border-bottom: 0.5px solid var(--border);
+}
+.meta-row:last-child { border-bottom: none; }
+.meta-key { font-size: 15px; color: var(--text2); }
+.meta-val { font-size: 13px; font-family: var(--font-mono); color: var(--text); max-width: 55%; text-align: right; }
+
+/* ── TOAST ── */
+.toast {
+  position: fixed; bottom: calc(var(--tab-h) + 12px);
+  left: 50%; transform: translateX(-50%) translateY(20px);
+  background: var(--surface2);
+  color: var(--text); padding: 12px 20px;
+  border-radius: 20px; font-size: 14px; font-weight: 500;
+  white-space: nowrap; z-index: 999;
+  opacity: 0;
+  transition: opacity 0.25s, transform 0.3s cubic-bezier(0.34,1.4,0.64,1);
+  pointer-events: none;
+  border: 0.5px solid var(--border2);
+  box-shadow: 0 8px 30px rgba(0,0,0,0.4);
+}
+.toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+/* ── EMPTY STATE ── */
+.empty-state { text-align: center; padding: 50px 24px; }
+.empty-icon { font-size: 52px; display: block; margin-bottom: 14px; opacity: 0.4; }
+.empty-title { font-size: 20px; font-weight: 600; margin-bottom: 6px; color: var(--text2); }
+.empty-sub { font-size: 15px; color: var(--text3); line-height: 1.6; }
+
+/* ── CHOOSE FILE TILE ── */
+.choose-file-tile {
+  display: flex; align-items: center; justify-content: center; gap: 10px;
+  width: 100%; padding: 16px;
+  background: var(--accent); color: white;
+  border: none; border-radius: var(--r); cursor: pointer;
+  font-size: 17px; font-weight: 600; font-family: var(--font);
+  margin-top: 14px; -webkit-user-select: none;
+  transition: opacity 0.15s;
+}
+.choose-file-tile:active { opacity: 0.7; }
+
+/* ── ANIMATIONS ── */
+@keyframes fadeUp { from{opacity:0;transform:translateY(12px)} to{opacity:1;transform:translateY(0)} }
+.fade-up { animation: fadeUp 0.3s ease forwards; }
+@keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.45} }
+.pulsing { animation: pulse 1.6s infinite; }
+
+/* ── CANVAS HIDDEN ── */
+#hiddenCanvas { display: none; }
+</style>
+</head>
+<body>
+
+<div class="toast" id="toast"></div>
+<canvas id="hiddenCanvas"></canvas>
+
+<!-- STATUS BAR -->
+<div class="status-bar-spacer"></div>
+
+<!-- TOP BAR -->
+<div class="topbar">
+  <div class="topbar-logo">
+    <div class="topbar-icon">⚡</div>
+    <div class="topbar-title">Sync<span>Convert</span></div>
+  </div>
+  <div class="topbar-pill">100% Offline</div>
+</div>
+
+<!-- MAIN SCROLL CONTENT -->
+<div class="content">
+
+<!-- ═══════ CONVERT ═══════ -->
+<div class="view active" id="view-convert">
+  <div class="page-header">
+    <div class="page-title">Convert</div>
+    <div class="page-sub">Drop a file to see available formats</div>
+  </div>
+
+  <!-- Drop Zone -->
+  <div class="drop-zone" id="dropZone" ondragover="onDragOver(event)" ondragleave="onDragLeave(event)" ondrop="onDrop(event)" onclick="document.getElementById(&#39;fileInput&#39;).click()">
+    <span class="dz-icon">📂</span>
+    <div class="dz-title">Tap to choose a file</div>
+    <div class="dz-sub">PDF · Word · Excel · CSV<br>Images · JSON · XML · and more</div>
+  </div>
+  <input type="file" id="fileInput" style="display:none" onchange="handleFileSelect(event)" accept="*/*">
+
+  <!-- File Card (shown after file picked) -->
+  <div class="file-card fade-up" id="filePreview" style="display:none">
+    <div class="file-ext-badge">
+      <span class="file-ext-icon" id="fileIconWrap">📄</span>
+      <span class="file-ext-label" id="fileExtLabel">FILE</span>
+    </div>
+    <div class="file-card-info">
+      <div class="file-card-name" id="fileName">—</div>
+      <div class="file-card-size" id="fileSize">—</div>
+    </div>
+    <button class="file-card-remove" onclick="clearFile()">✕</button>
+  </div>
+
+  <!-- Convert Options -->
+  <div id="convertOptions" style="display:none">
+    <div class="format-section-title">Choose output format</div>
+    <div class="format-list" id="convertList"></div>
+    <div id="convertStatus"></div>
+    <div class="progress-card" id="progressWrap" style="display:none">
+      <div class="progress-header">
+        <span id="progressText">Converting...</span>
+        <span id="progressPct">0%</span>
+      </div>
+      <div class="progress-track">
+        <div class="progress-fill" id="progressFill"></div>
+      </div>
+    </div>
+    <button class="btn-primary" id="btnConvert" onclick="startConvert()" disabled="">
+      ⚡ Convert Now
+    </button>
+    <button class="btn-secondary" onclick="clearFile()">Cancel</button>
+  </div>
+
+  <!-- No-file: Supported Conversions Accordion -->
+  <div id="noFileHint">
+    <div class="accordion-wrap">
+      <button class="accordion-btn" onclick="toggleAccordion()" id="accordionBtn">
+        <div class="accordion-btn-icon">📋</div>
+        <div class="accordion-btn-body">
+          <div class="accordion-btn-title">Supported Conversions</div>
+          <div class="accordion-btn-sub">35+ formats — tap to explore</div>
+        </div>
+        <span class="accordion-chevron" id="accordionArrow">›</span>
+      </button>
+      <div class="accordion-content" id="accordionBody">
+        <div class="accordion-inner">
+
+          <div class="acc-cat">
+            <div class="acc-cat-label">📄 Documents</div>
+            <div class="acc-rows">
+              <div class="acc-row"><span class="acc-from">DOCX</span><span class="acc-arrow">→</span><span class="acc-to">TXT · HTML · PDF · MD</span></div>
+              <div class="acc-row"><span class="acc-from">TXT</span><span class="acc-arrow">→</span><span class="acc-to">PDF · HTML · MD · DOCX</span></div>
+              <div class="acc-row"><span class="acc-from">MD</span><span class="acc-arrow">→</span><span class="acc-to">HTML · TXT · PDF</span></div>
+              <div class="acc-row"><span class="acc-from">HTML</span><span class="acc-arrow">→</span><span class="acc-to">TXT · MD · PDF</span></div>
+              <div class="acc-row"><span class="acc-from">RTF</span><span class="acc-arrow">→</span><span class="acc-to">TXT · HTML</span></div>
+            </div>
+          </div>
+
+          <div class="acc-sep"></div>
+
+          <div class="acc-cat">
+            <div class="acc-cat-label">📊 Data &amp; Spreadsheets</div>
+            <div class="acc-rows">
+              <div class="acc-row"><span class="acc-from">CSV</span><span class="acc-arrow">→</span><span class="acc-to">XLSX · JSON · HTML · MD · TXT</span></div>
+              <div class="acc-row"><span class="acc-from">XLSX</span><span class="acc-arrow">→</span><span class="acc-to">CSV · JSON · HTML · MD · TXT</span></div>
+              <div class="acc-row"><span class="acc-from">JSON</span><span class="acc-arrow">→</span><span class="acc-to">CSV · XLSX · HTML · YAML · TXT</span></div>
+              <div class="acc-row"><span class="acc-from">YAML</span><span class="acc-arrow">→</span><span class="acc-to">JSON · TXT</span></div>
+              <div class="acc-row"><span class="acc-from">XML</span><span class="acc-arrow">→</span><span class="acc-to">JSON · TXT</span></div>
+            </div>
+          </div>
+
+          <div class="acc-sep"></div>
+
+          <div class="acc-cat">
+            <div class="acc-cat-label">🖼️ Images</div>
+            <div class="acc-rows">
+              <div class="acc-row"><span class="acc-from">PNG·JPG</span><span class="acc-arrow">→</span><span class="acc-to">PNG · JPG · WebP · PDF · SVG · ICO</span></div>
+              <div class="acc-row"><span class="acc-from">WebP·GIF</span><span class="acc-arrow">→</span><span class="acc-to">PNG · JPG · WebP · PDF</span></div>
+              <div class="acc-row"><span class="acc-from">SVG</span><span class="acc-arrow">→</span><span class="acc-to">PNG · JPG · PDF · TXT</span></div>
+              <div class="acc-row"><span class="acc-from">ICO</span><span class="acc-arrow">→</span><span class="acc-to">PNG</span></div>
+            </div>
+          </div>
+
+          <div class="acc-sep"></div>
+
+          <div class="acc-cat">
+            <div class="acc-cat-label">📕 PDF</div>
+            <div class="acc-rows">
+              <div class="acc-row"><span class="acc-from">PDF</span><span class="acc-arrow">→</span><span class="acc-to">TXT · JPG · PNG · SVG</span></div>
+              <div class="acc-row"><span class="acc-from">IMG·TXT</span><span class="acc-arrow">→</span><span class="acc-to">PDF</span></div>
+            </div>
+          </div>
+
+          <div class="acc-footer-note">
+            <span class="acc-dot"></span>
+            All conversions are 100% local — your files never leave this device
+          </div>
+
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════ TOOLS ═══════ -->
+<div class="view" id="view-tools">
+  <div class="page-header">
+    <div class="page-title">Tools</div>
+    <div class="page-sub">Advanced file utilities</div>
+  </div>
+  <div class="tools-grid">
+    <div class="tool-card blue" onclick="openTool(&#39;ocr&#39;)">
+      <div class="tool-card-glow"></div>
+      <div class="tool-icon-wrap">🔍</div>
+      <div class="tool-name">OCR Scanner</div>
+      <div class="tool-desc">Extract text from scanned images &amp; PDFs</div>
+      <div class="tool-tag">AI</div>
+    </div>
+    <div class="tool-card green" onclick="openTool(&#39;compress&#39;)">
+      <div class="tool-card-glow"></div>
+      <div class="tool-icon-wrap">🗜️</div>
+      <div class="tool-name">Compress</div>
+      <div class="tool-desc">Reduce image file sizes</div>
+      <div class="tool-tag">Local</div>
+    </div>
+    <div class="tool-card purple" onclick="openTool(&#39;merge&#39;)">
+      <div class="tool-card-glow"></div>
+      <div class="tool-icon-wrap">📎</div>
+      <div class="tool-name">Merge PDFs</div>
+      <div class="tool-desc">Combine multiple PDFs into one</div>
+      <div class="tool-tag">Local</div>
+    </div>
+    <div class="tool-card orange" onclick="openTool(&#39;split&#39;)">
+      <div class="tool-card-glow"></div>
+      <div class="tool-icon-wrap">✂️</div>
+      <div class="tool-name">Split PDF</div>
+      <div class="tool-desc">Extract specific pages</div>
+      <div class="tool-tag">Local</div>
+    </div>
+    <div class="tool-card teal" onclick="openTool(&#39;watermark&#39;)">
+      <div class="tool-card-glow"></div>
+      <div class="tool-icon-wrap">💧</div>
+      <div class="tool-name">Watermark</div>
+      <div class="tool-desc">Add text watermark to images</div>
+      <div class="tool-tag">Local</div>
+    </div>
+    <div class="tool-card yellow" onclick="openTool(&#39;metadata&#39;)">
+      <div class="tool-card-glow"></div>
+      <div class="tool-icon-wrap">📋</div>
+      <div class="tool-name">Metadata</div>
+      <div class="tool-desc">View file info &amp; properties</div>
+      <div class="tool-tag">Local</div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════ BATCH ═══════ -->
+<div class="view" id="view-batch">
+  <div class="page-header">
+    <div class="page-title">Batch</div>
+    <div class="page-sub">Convert multiple files at once</div>
+  </div>
+
+  <div class="drop-zone" id="batchDropZone" style="padding:28px 20px" ondragover="onDragOver(event)" ondragleave="onDragLeave(event)" ondrop="onBatchDrop(event)" onclick="document.getElementById(&#39;batchInput&#39;).click()">
+    <span class="dz-icon" style="font-size:40px">📦</span>
+    <div class="dz-title" style="font-size:16px">Add multiple files</div>
+    <div class="dz-sub">Tap to pick up to 20 files</div>
+  </div>
+  <input type="file" id="batchInput" style="display:none" multiple="" onchange="handleBatchSelect(event)">
+
+  <div id="batchList"></div>
+
+  <div id="batchEmpty" class="empty-state" style="padding: 30px 24px; display: block;">
+    <span class="empty-icon" style="font-size:40px">📦</span>
+    <div class="empty-title" style="font-size:17px">No files added</div>
+    <div class="empty-sub">Add files above to batch convert them</div>
+  </div>
+
+  <div id="batchControls" style="display:none">
+    <div class="format-section-title">Convert all to</div>
+    <div class="format-chip-row" id="batchFormatBtns"></div>
+    <div id="batchProgress"></div>
+    <button class="btn-primary" id="btnBatchConvert" onclick="startBatchConvert()">⚡ Convert All</button>
+    <button class="btn-danger-full" onclick="clearBatch()">Clear All</button>
+  </div>
+</div>
+
+<!-- ═══════ HISTORY ═══════ -->
+<div class="view" id="view-history">
+  <div class="page-header">
+    <div class="page-title">History</div>
+    <div class="page-sub">Your recent conversions</div>
+  </div>
+  <div class="stats-row">
+    <div class="stat-card"><div class="stat-val" style="color:var(--accent)" id="statTotal">0</div><div class="stat-lbl">Total</div></div>
+    <div class="stat-card"><div class="stat-val" style="color:var(--accent-g)" id="statSuccess">0</div><div class="stat-lbl">Success</div></div>
+    <div class="stat-card"><div class="stat-val" style="color:var(--accent-r)" id="statFailed">0</div><div class="stat-lbl">Failed</div></div>
+  </div>
+  <div id="historyList"></div>
+  <div id="historyEmpty" class="empty-state">
+    <span class="empty-icon">🕓</span>
+    <div class="empty-title">No history yet</div>
+    <div class="empty-sub">Your conversions will appear here</div>
+  </div>
+  <button class="btn-danger-full" id="btnClearHistory" onclick="clearHistory()" style="display:none">Clear History</button>
+</div>
+
+<!-- ═══════ SETTINGS ═══════ -->
+<div class="view" id="view-settings">
+  <div class="page-header">
+    <div class="page-title">Settings</div>
+  </div>
+
+  <div class="ios-group">
+    <div class="ios-group-label">Appearance</div>
+    <div class="ios-list">
+      <div class="ios-row" style="cursor:default">
+        <div class="ios-row-icon" style="background:rgba(10,132,255,0.15)">🌙</div>
+        <div class="ios-row-body"><div class="ios-row-title">Dark Mode</div></div>
+        <button class="ios-toggle on" id="darkToggle" onclick="toggleDark()"></button>
+      </div>
+    </div>
+  </div>
+
+  <div class="ios-group">
+    <div class="ios-group-label">Conversion</div>
+    <div class="ios-list">
+      <div class="ios-row" style="cursor:default">
+        <div class="ios-row-icon" style="background:rgba(48,209,88,0.15)">⬇️</div>
+        <div class="ios-row-body">
+          <div class="ios-row-title">Auto-download</div>
+          <div class="ios-row-sub">Download file after converting</div>
+        </div>
+        <button class="ios-toggle on" id="autoDownloadToggle" onclick="toggleSetting(&#39;autoDownload&#39;)"></button>
+      </div>
+      <div class="ios-row" style="cursor:default">
+        <div class="ios-row-icon" style="background:rgba(255,159,10,0.15)">🕓</div>
+        <div class="ios-row-body">
+          <div class="ios-row-title">Save History</div>
+          <div class="ios-row-sub">Keep a log of your conversions</div>
+        </div>
+        <button class="ios-toggle on" id="saveHistoryToggle" onclick="toggleSetting(&#39;saveHistory&#39;)"></button>
+      </div>
+      <div class="ios-row" style="cursor:default">
+        <div class="ios-row-icon" style="background:rgba(191,90,242,0.15)">🖼️</div>
+        <div class="ios-row-body">
+          <div class="ios-row-title">Image Quality</div>
+          <div class="ios-row-sub">Output quality for images</div>
+        </div>
+        <div class="ios-row-right">
+          <select class="ios-select" id="qualitySelect" onchange="saveSetting(&#39;quality&#39;,this.value)">
+            <option value="0.95">High</option>
+            <option value="0.8" selected="">Medium</option>
+            <option value="0.6">Low</option>
+          </select>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="ios-group">
+    <div class="ios-group-label">Data</div>
+    <div class="ios-list">
+      <div class="ios-row" onclick="clearHistory()">
+        <div class="ios-row-icon" style="background:rgba(255,69,58,0.15)">🗑️</div>
+        <div class="ios-row-body"><div class="ios-row-title" style="color:var(--accent-r)">Clear History</div></div>
+        <span class="ios-chevron">›</span>
+      </div>
+      <div class="ios-row" style="cursor:default">
+        <div class="ios-row-icon" style="background:rgba(100,210,255,0.15)">💾</div>
+        <div class="ios-row-body">
+          <div class="ios-row-title">Storage Used</div>
+          <div class="ios-row-sub" id="storageUsed">Calculating...</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="ios-group">
+    <div class="ios-group-label">About</div>
+    <div class="ios-list">
+      <div class="ios-row" style="cursor:default">
+        <div class="ios-row-icon" style="background:rgba(255,214,10,0.15)">⚡</div>
+        <div class="ios-row-body">
+          <div class="ios-row-title">SyncConvert</div>
+          <div class="ios-row-sub">v1.0 · 100% local · no sign-up · no server</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+</div><!-- end .content -->
+
+<!-- ═══════════════ BOTTOM TAB BAR ═══════════════ -->
+<div class="tabbar">
+  <button class="tab-btn active" id="tab-convert" onclick="switchTab(&#39;convert&#39;,this)">
+    <span class="tab-icon">🔄</span>
+    <span class="tab-label">Convert</span>
+  </button>
+  <button class="tab-btn" id="tab-tools" onclick="switchTab(&#39;tools&#39;,this)">
+    <span class="tab-icon">🛠</span>
+    <span class="tab-label">Tools</span>
+  </button>
+  <button class="tab-btn" id="tab-batch" onclick="switchTab(&#39;batch&#39;,this)">
+    <span class="tab-icon">📦</span>
+    <span class="tab-label">Batch</span>
+  </button>
+  <button class="tab-btn" id="tab-history" onclick="switchTab(&#39;history&#39;,this)">
+    <span class="tab-icon">🕓</span>
+    <span class="tab-label">History</span>
+  </button>
+  <button class="tab-btn" id="tab-settings" onclick="switchTab(&#39;settings&#39;,this)">
+    <span class="tab-icon">⚙️</span>
+    <span class="tab-label">Settings</span>
+  </button>
+</div>
+
+<!-- ═══════════════ TOOL SHEETS ═══════════════ -->
+
+<!-- OCR -->
+<div class="sheet-overlay" id="sheet-ocr" onclick="closeSheet(event,&#39;sheet-ocr&#39;)">
+  <div class="sheet">
+    <div class="sheet-handle-wrap"><div class="sheet-handle"></div></div>
+    <div class="sheet-header">
+      <div class="sheet-title">🔍 OCR Scanner</div>
+      <button class="sheet-close" onclick="closeOverlay(&#39;sheet-ocr&#39;)">✕</button>
+    </div>
+    <div class="sheet-body">
+      <div class="drop-zone" style="padding:22px" onclick="document.getElementById(&#39;ocrInput&#39;).click()">
+        <span class="dz-icon" style="font-size:36px">🖼️</span>
+        <div class="dz-sub">Tap to select image or scanned PDF</div>
+      </div>
+      <input type="file" id="ocrInput" style="display:none" accept="image/*,.pdf" onchange="handleOCR(event)">
+      <div id="ocrStatus"></div>
+      <div id="ocrResult" class="ocr-result" style="display:none"></div>
+      <div id="ocrActions" style="display:none">
+        <button class="btn-primary" onclick="downloadOCR()">⬇ Download as TXT</button>
+        <button class="btn-secondary" onclick="copyOCR()">📋 Copy Text</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Compress -->
+<div class="sheet-overlay" id="sheet-compress" onclick="closeSheet(event,&#39;sheet-compress&#39;)">
+  <div class="sheet">
+    <div class="sheet-handle-wrap"><div class="sheet-handle"></div></div>
+    <div class="sheet-header">
+      <div class="sheet-title">🗜️ Compress Image</div>
+      <button class="sheet-close" onclick="closeOverlay(&#39;sheet-compress&#39;)">✕</button>
+    </div>
+    <div class="sheet-body">
+      <div class="drop-zone" style="padding:22px" onclick="document.getElementById(&#39;compressInput&#39;).click()">
+        <span class="dz-icon" style="font-size:36px">🖼️</span>
+        <div class="dz-sub">Tap to select an image (PNG, JPG, WebP)</div>
+      </div>
+      <input type="file" id="compressInput" style="display:none" accept="image/*" onchange="handleCompress(event)">
+      <div class="slider-wrap" id="qualitySliderWrap" style="display:none">
+        <div class="slider-header"><span>Quality</span><span id="qualityVal">80%</span></div>
+        <input type="range" min="10" max="100" value="80" id="qualitySlider" oninput="document.getElementById(&#39;qualityVal&#39;).textContent=this.value+&#39;%&#39;">
+      </div>
+      <div id="compressStatus"></div>
+      <div id="compressActions" style="display:none">
+        <button class="btn-primary" onclick="downloadCompressed()">⬇ Download Compressed</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Merge -->
+<div class="sheet-overlay" id="sheet-merge" onclick="closeSheet(event,&#39;sheet-merge&#39;)">
+  <div class="sheet">
+    <div class="sheet-handle-wrap"><div class="sheet-handle"></div></div>
+    <div class="sheet-header">
+      <div class="sheet-title">📎 Merge PDFs</div>
+      <button class="sheet-close" onclick="closeOverlay(&#39;sheet-merge&#39;)">✕</button>
+    </div>
+    <div class="sheet-body">
+      <div class="drop-zone" style="padding:18px" onclick="document.getElementById(&#39;mergeInput&#39;).click()">
+        <div class="dz-sub">Tap to add PDF files (select multiple)</div>
+      </div>
+      <input type="file" id="mergeInput" style="display:none" accept=".pdf" multiple="" onchange="handleMergeAdd(event)">
+      <div id="mergeList"></div>
+      <div id="mergeStatus"></div>
+      <button class="btn-primary" onclick="startMerge()" id="btnMerge" disabled="">📎 Merge PDFs</button>
+    </div>
+  </div>
+</div>
+
+<!-- Split -->
+<div class="sheet-overlay" id="sheet-split" onclick="closeSheet(event,&#39;sheet-split&#39;)">
+  <div class="sheet">
+    <div class="sheet-handle-wrap"><div class="sheet-handle"></div></div>
+    <div class="sheet-header">
+      <div class="sheet-title">✂️ Split PDF</div>
+      <button class="sheet-close" onclick="closeOverlay(&#39;sheet-split&#39;)">✕</button>
+    </div>
+    <div class="sheet-body">
+      <div class="drop-zone" style="padding:18px" onclick="document.getElementById(&#39;splitInput&#39;).click()">
+        <div class="dz-sub">Tap to select a PDF file</div>
+      </div>
+      <input type="file" id="splitInput" style="display:none" accept=".pdf" onchange="handleSplitLoad(event)">
+      <div id="splitInfo" style="display:none">
+        <div class="banner banner-info" style="margin-top:10px">
+          <span>📄</span><span id="splitPageCount">Loading...</span>
+        </div>
+        <div style="display:flex;gap:10px;margin:12px 0">
+          <div style="flex:1">
+            <div style="font-size:13px;color:var(--text2);margin-bottom:6px">From page</div>
+            <input type="number" id="splitFrom" min="1" value="1" style="width:100%;background:var(--surface2);border:0.5px solid var(--border2);color:var(--text);border-radius:10px;padding:10px 12px;font-size:16px;font-family:var(--font)">
+          </div>
+          <div style="flex:1">
+            <div style="font-size:13px;color:var(--text2);margin-bottom:6px">To page</div>
+            <input type="number" id="splitTo" min="1" value="1" style="width:100%;background:var(--surface2);border:0.5px solid var(--border2);color:var(--text);border-radius:10px;padding:10px 12px;font-size:16px;font-family:var(--font)">
+          </div>
+        </div>
+        <button class="btn-primary" onclick="startSplit()">✂️ Extract Pages</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Watermark -->
+<div class="sheet-overlay" id="sheet-watermark" onclick="closeSheet(event,&#39;sheet-watermark&#39;)">
+  <div class="sheet">
+    <div class="sheet-handle-wrap"><div class="sheet-handle"></div></div>
+    <div class="sheet-header">
+      <div class="sheet-title">💧 Watermark</div>
+      <button class="sheet-close" onclick="closeOverlay(&#39;sheet-watermark&#39;)">✕</button>
+    </div>
+    <div class="sheet-body">
+      <div class="drop-zone" style="padding:18px" onclick="document.getElementById(&#39;wmInput&#39;).click()">
+        <div class="dz-sub">Tap to select an image</div>
+      </div>
+      <input type="file" id="wmInput" style="display:none" accept="image/*" onchange="handleWatermark(event)">
+      <div id="wmControls" style="display:none">
+        <div style="margin:12px 0">
+          <div style="font-size:13px;color:var(--text2);margin-bottom:6px">Watermark text</div>
+          <input type="text" id="wmText" value="CONFIDENTIAL" style="width:100%;background:var(--surface2);border:0.5px solid var(--border2);color:var(--text);border-radius:10px;padding:12px 14px;font-size:16px;font-family:var(--font)">
+        </div>
+        <div style="display:flex;gap:10px;margin-bottom:14px">
+          <div style="flex:1">
+            <div style="font-size:13px;color:var(--text2);margin-bottom:6px">Color</div>
+            <input type="color" id="wmColor" value="#ff0000" style="width:100%;height:44px;border-radius:10px;border:0.5px solid var(--border2);background:var(--surface2);cursor:pointer">
+          </div>
+          <div style="flex:1">
+            <div style="font-size:13px;color:var(--text2);margin-bottom:6px">Opacity</div>
+            <input type="range" id="wmOpacity" min="10" max="100" value="30" style="width:100%;margin-top:12px">
+          </div>
+        </div>
+        <button class="btn-primary" onclick="applyWatermark()">💧 Apply &amp; Download</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Metadata -->
+<div class="sheet-overlay" id="sheet-metadata" onclick="closeSheet(event,&#39;sheet-metadata&#39;)">
+  <div class="sheet">
+    <div class="sheet-handle-wrap"><div class="sheet-handle"></div></div>
+    <div class="sheet-header">
+      <div class="sheet-title">📋 File Metadata</div>
+      <button class="sheet-close" onclick="closeOverlay(&#39;sheet-metadata&#39;)">✕</button>
+    </div>
+    <div class="sheet-body">
+      <div class="drop-zone" style="padding:18px" onclick="document.getElementById(&#39;metaInput&#39;).click()">
+        <div class="dz-sub">Tap to select any file</div>
+      </div>
+      <input type="file" id="metaInput" style="display:none" onchange="handleMetadata(event)">
+      <div id="metaResult"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ═══════════════════════════════════════════════
+// STATE & SETTINGS
+// ═══════════════════════════════════════════════
+let currentFile = null;
+let selectedFormat = null;
+let history = JSON.parse(localStorage.getItem('sc_history') || '[]');
+let settings = JSON.parse(localStorage.getItem('sc_settings') || '{}');
+let batchFiles = [];
+let mergeFiles = [];
+let splitPdfFile = null;
+let compressedBlob = null;
+let ocrText = '';
+let wmFile = null;
+
+// Defaults
+settings = { autoDownload: true, saveHistory: true, quality: 0.8, dark: true, ...settings };
+
+// ═══════════════════════════════════════════════
+// CONVERSION MAP
+// ═══════════════════════════════════════════════
+const CONVERSIONS = {
+  docx: [
+    { to: 'txt',  label: 'Word → TXT',  icon: '📄', desc: 'Extract plain text from Word doc' },
+    { to: 'html', label: 'Word → HTML', icon: '🌐', desc: 'Convert Word doc to HTML page' },
+    { to: 'pdf',  label: 'Word → PDF',  icon: '📕', desc: 'Convert Word document to PDF' },
+    { to: 'md',   label: 'Word → MD',   icon: '📝', desc: 'Convert Word doc to Markdown' },
+  ],
+  doc: [
+    { to: 'txt',  label: 'Word → TXT',  icon: '📄', desc: 'Extract plain text from Word doc' },
+    { to: 'pdf',  label: 'Word → PDF',  icon: '📕', desc: 'Convert Word document to PDF' },
+  ],
+  pdf: [
+    { to: 'txt', label: 'PDF → Text', icon: '📄', desc: 'Extract all text from PDF' },
+    { to: 'jpg', label: 'PDF → JPG',  icon: '🖼️', desc: 'Convert first page to image' },
+    { to: 'png', label: 'PDF → PNG',  icon: '🖼️', desc: 'Convert first page to PNG' },
+    { to: 'svg', label: 'PDF → SVG',  icon: '🎨', desc: 'Convert first page to SVG vector' },
+  ],
+  txt: [
+    { to: 'pdf',  label: 'TXT → PDF',  icon: '📕', desc: 'Wrap text in a PDF document' },
+    { to: 'html', label: 'TXT → HTML', icon: '🌐', desc: 'Wrap text in an HTML page' },
+    { to: 'md',   label: 'TXT → MD',   icon: '📝', desc: 'Convert text to Markdown file' },
+    { to: 'docx', label: 'TXT → DOCX', icon: '📝', desc: 'Convert plain text to Word doc' },
+  ],
+  md: [
+    { to: 'html', label: 'MD → HTML',  icon: '🌐', desc: 'Render Markdown to HTML page' },
+    { to: 'txt',  label: 'MD → TXT',   icon: '📄', desc: 'Strip Markdown formatting' },
+    { to: 'pdf',  label: 'MD → PDF',   icon: '📕', desc: 'Convert Markdown to PDF' },
+  ],
+  html: [
+    { to: 'txt',  label: 'HTML → TXT', icon: '📄', desc: 'Strip HTML tags to plain text' },
+    { to: 'md',   label: 'HTML → MD',  icon: '📝', desc: 'Convert HTML to Markdown' },
+    { to: 'pdf',  label: 'HTML → PDF', icon: '📕', desc: 'Convert HTML page to PDF' },
+  ],
+  csv: [
+    { to: 'xlsx', label: 'CSV → Excel', icon: '📊', desc: 'Convert CSV to Excel spreadsheet' },
+    { to: 'json', label: 'CSV → JSON',  icon: '📦', desc: 'Convert CSV to JSON format' },
+    { to: 'html', label: 'CSV → HTML',  icon: '🌐', desc: 'Render CSV as an HTML table' },
+    { to: 'md',   label: 'CSV → MD',    icon: '📝', desc: 'Convert CSV to Markdown table' },
+    { to: 'txt',  label: 'CSV → TXT',   icon: '📄', desc: 'Export CSV as plain text' },
+  ],
+  xlsx: [
+    { to: 'csv',  label: 'Excel → CSV',  icon: '📋', desc: 'Export Excel sheet as CSV' },
+    { to: 'json', label: 'Excel → JSON', icon: '📦', desc: 'Export Excel data as JSON' },
+    { to: 'html', label: 'Excel → HTML', icon: '🌐', desc: 'Render Excel as HTML table' },
+    { to: 'txt',  label: 'Excel → TXT',  icon: '📄', desc: 'Export Excel as plain text' },
+    { to: 'md',   label: 'Excel → MD',   icon: '📝', desc: 'Export Excel as Markdown table' },
+  ],
+  xls: [
+    { to: 'csv',  label: 'XLS → CSV',  icon: '📋', desc: 'Export Excel sheet as CSV' },
+    { to: 'xlsx', label: 'XLS → XLSX', icon: '📊', desc: 'Upgrade to modern Excel format' },
+    { to: 'json', label: 'XLS → JSON', icon: '📦', desc: 'Export as JSON' },
+    { to: 'html', label: 'XLS → HTML', icon: '🌐', desc: 'Render as HTML table' },
+  ],
+  json: [
+    { to: 'csv',  label: 'JSON → CSV',  icon: '📋', desc: 'Convert JSON array to CSV' },
+    { to: 'xlsx', label: 'JSON → Excel',icon: '📊', desc: 'Convert JSON array to Excel' },
+    { to: 'html', label: 'JSON → HTML', icon: '🌐', desc: 'Render JSON as HTML table' },
+    { to: 'txt',  label: 'JSON → TXT',  icon: '📄', desc: 'Pretty-print JSON as text' },
+    { to: 'yaml', label: 'JSON → YAML', icon: '📋', desc: 'Convert JSON to YAML format' },
+  ],
+  yaml: [
+    { to: 'json', label: 'YAML → JSON', icon: '📦', desc: 'Convert YAML to JSON format' },
+    { to: 'txt',  label: 'YAML → TXT',  icon: '📄', desc: 'Export YAML as plain text' },
+  ],
+  yml: [
+    { to: 'json', label: 'YML → JSON', icon: '📦', desc: 'Convert YAML to JSON format' },
+    { to: 'txt',  label: 'YML → TXT',  icon: '📄', desc: 'Export YAML as plain text' },
+  ],
+  png: [
+    { to: 'jpg',  label: 'PNG → JPG',  icon: '🖼️', desc: 'Convert to JPEG image' },
+    { to: 'webp', label: 'PNG → WebP', icon: '🌐', desc: 'Convert to WebP format' },
+    { to: 'pdf',  label: 'PNG → PDF',  icon: '📕', desc: 'Wrap image in a PDF' },
+    { to: 'svg',  label: 'PNG → SVG',  icon: '🎨', desc: 'Embed image in SVG wrapper' },
+    { to: 'bmp',  label: 'PNG → BMP',  icon: '🖼️', desc: 'Convert to BMP format' },
+    { to: 'ico',  label: 'PNG → ICO',  icon: '🔷', desc: 'Convert to favicon ICO' },
+    { to: 'txt',  label: 'PNG → Base64', icon: '📄', desc: 'Encode image as Base64 text' },
+  ],
+  jpg: [
+    { to: 'png',  label: 'JPG → PNG',  icon: '🖼️', desc: 'Convert to PNG image' },
+    { to: 'webp', label: 'JPG → WebP', icon: '🌐', desc: 'Convert to WebP format' },
+    { to: 'pdf',  label: 'JPG → PDF',  icon: '📕', desc: 'Wrap image in a PDF' },
+    { to: 'svg',  label: 'JPG → SVG',  icon: '🎨', desc: 'Embed image in SVG wrapper' },
+    { to: 'bmp',  label: 'JPG → BMP',  icon: '🖼️', desc: 'Convert to BMP format' },
+    { to: 'ico',  label: 'JPG → ICO',  icon: '🔷', desc: 'Convert to favicon ICO' },
+    { to: 'txt',  label: 'JPG → Base64', icon: '📄', desc: 'Encode image as Base64 text' },
+  ],
+  jpeg: [
+    { to: 'png',  label: 'JPEG → PNG',  icon: '🖼️', desc: 'Convert to PNG image' },
+    { to: 'webp', label: 'JPEG → WebP', icon: '🌐', desc: 'Convert to WebP format' },
+    { to: 'pdf',  label: 'JPEG → PDF',  icon: '📕', desc: 'Wrap image in a PDF' },
+    { to: 'ico',  label: 'JPEG → ICO',  icon: '🔷', desc: 'Convert to favicon ICO' },
+    { to: 'txt',  label: 'JPEG → Base64', icon: '📄', desc: 'Encode image as Base64 text' },
+  ],
+  webp: [
+    { to: 'png',  label: 'WebP → PNG',  icon: '🖼️', desc: 'Convert to PNG image' },
+    { to: 'jpg',  label: 'WebP → JPG',  icon: '🖼️', desc: 'Convert to JPG image' },
+    { to: 'pdf',  label: 'WebP → PDF',  icon: '📕', desc: 'Wrap image in a PDF' },
+  ],
+  gif: [
+    { to: 'png',  label: 'GIF → PNG',  icon: '🖼️', desc: 'Convert first frame to PNG' },
+    { to: 'jpg',  label: 'GIF → JPG',  icon: '🖼️', desc: 'Convert first frame to JPG' },
+    { to: 'webp', label: 'GIF → WebP', icon: '🌐', desc: 'Convert first frame to WebP' },
+  ],
+  svg: [
+    { to: 'png',  label: 'SVG → PNG',  icon: '🖼️', desc: 'Rasterize vector to PNG' },
+    { to: 'jpg',  label: 'SVG → JPG',  icon: '🖼️', desc: 'Rasterize vector to JPG' },
+    { to: 'pdf',  label: 'SVG → PDF',  icon: '📕', desc: 'Convert SVG to PDF' },
+    { to: 'txt',  label: 'SVG → TXT',  icon: '📄', desc: 'Extract SVG source code' },
+  ],
+  bmp: [
+    { to: 'png',  label: 'BMP → PNG',  icon: '🖼️', desc: 'Convert to PNG image' },
+    { to: 'jpg',  label: 'BMP → JPG',  icon: '🖼️', desc: 'Convert to JPG image' },
+    { to: 'webp', label: 'BMP → WebP', icon: '🌐', desc: 'Convert to WebP format' },
+  ],
+  ico: [
+    { to: 'png',  label: 'ICO → PNG',  icon: '🖼️', desc: 'Convert favicon to PNG' },
+  ],
+  xml: [
+    { to: 'json', label: 'XML → JSON', icon: '📦', desc: 'Convert XML to JSON format' },
+    { to: 'txt',  label: 'XML → TXT',  icon: '📄', desc: 'Export XML as plain text' },
+  ],
+  rtf: [
+    { to: 'txt',  label: 'RTF → TXT',  icon: '📄', desc: 'Extract plain text from RTF' },
+    { to: 'html', label: 'RTF → HTML', icon: '🌐', desc: 'Convert RTF to HTML' },
+  ],
+};
+
+const FILE_ICONS = {
+  pdf:'📕', txt:'📄', csv:'📋', xlsx:'📊', xls:'📊',
+  json:'📦', png:'🖼️', jpg:'🖼️', jpeg:'🖼️', webp:'🌐',
+  gif:'🎞️', svg:'🎨', bmp:'🖼️', doc:'📝', docx:'📝',
+  md:'📝', markdown:'📝', html:'🌐', htm:'🌐', xml:'📋',
+  yaml:'📋', yml:'📋', rtf:'📄', ico:'🔷', svg:'🎨',
+};
+
+function getExt(name) { return name.split('.').pop().toLowerCase(); }
+function getIcon(ext) { return FILE_ICONS[ext] || '📄'; }
+function fmtSize(bytes) {
+  if (bytes < 1024) return bytes + ' B';
+  if (bytes < 1024*1024) return (bytes/1024).toFixed(1) + ' KB';
+  return (bytes/1024/1024).toFixed(2) + ' MB';
+}
+
+// ═══════════════════════════════════════════════
+// TAB NAVIGATION
+// ═══════════════════════════════════════════════
+function switchTab(id, el) {
+  document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('view-'+id).classList.add('active');
+  el.classList.add('active');
+  if (id === 'history') renderHistory();
+  if (id === 'settings') updateStorage();
+}
+
+// ═══════════════════════════════════════════════
+// DRAG & DROP
+// ═══════════════════════════════════════════════
+function onDragOver(e) { e.preventDefault(); e.currentTarget.classList.add('drag-over'); }
+function onDragLeave(e) { e.currentTarget.classList.remove('drag-over'); }
+function onDrop(e) {
+  e.preventDefault(); e.currentTarget.classList.remove('drag-over');
+  const file = e.dataTransfer.files[0];
+  if (file) processFile(file);
+}
+function onBatchDrop(e) {
+  e.preventDefault(); e.currentTarget.classList.remove('drag-over');
+  addBatchFiles(Array.from(e.dataTransfer.files));
+}
+
+// ═══════════════════════════════════════════════
+// FILE HANDLING
+// ═══════════════════════════════════════════════
+function handleFileSelect(e) { if (e.target.files[0]) processFile(e.target.files[0]); }
+
+function processFile(file) {
+  currentFile = file;
+  selectedFormat = null;
+  const ext = getExt(file.name);
+
+  // Show preview
+  document.getElementById('filePreview').style.display = 'flex';
+  document.getElementById('fileIconWrap').textContent = getIcon(ext);
+  document.getElementById('fileName').textContent = file.name;
+  document.getElementById('fileSize').textContent = fmtSize(file.size) + ' · ' + ext.toUpperCase();
+  document.getElementById('noFileHint').style.display = 'none';
+
+  const conversions = CONVERSIONS[ext];
+  if (!conversions || conversions.length === 0) {
+    document.getElementById('convertOptions').style.display = 'block';
+    document.getElementById('convertList').innerHTML = '';
+    document.getElementById('convertStatus').innerHTML = `<div class="status-box status-warning"><span>⚠️</span><span>Format <strong>.${ext}</strong> is not yet supported for conversion. Try PDF, images, CSV, or Excel files.</span></div>`;
+    document.getElementById('btnConvert').disabled = true;
+    return;
+  }
+
+  document.getElementById('convertOptions').style.display = 'block';
+  document.getElementById('convertStatus').innerHTML = '';
+  document.getElementById('progressWrap').style.display = 'none';
+  document.getElementById('btnConvert').disabled = true;
+
+  const list = document.getElementById('convertList');
+  list.innerHTML = conversions.map((c,i) => `
+    <div class="convert-item" onclick="selectConversion(this,'${c.to}')" data-idx="${i}">
+      <span class="convert-from">${ext.toUpperCase()}</span>
+      <span class="convert-arrow">→</span>
+      <span class="convert-to">${c.to.toUpperCase()}</span>
+      <span class="convert-label">${c.desc}</span>
+      <span class="convert-badge">Local</span>
+    </div>
+  `).join('');
+}
+
+function selectConversion(el, fmt) {
+  document.querySelectorAll('#convertList .convert-item').forEach(i => i.classList.remove('active'));
+  el.classList.add('active');
+  selectedFormat = fmt;
+  document.getElementById('btnConvert').disabled = false;
+  document.getElementById('convertStatus').innerHTML = '';
+}
+
+function clearFile() {
+  currentFile = null; selectedFormat = null;
+  document.getElementById('filePreview').style.display = 'none';
+  document.getElementById('convertOptions').style.display = 'none';
+  document.getElementById('noFileHint').style.display = 'block';
+  document.getElementById('fileInput').value = '';
+}
+
+// ═══════════════════════════════════════════════
+// CONVERSION ENGINE
+// ═══════════════════════════════════════════════
+async function startConvert() {
+  if (!currentFile || !selectedFormat) return;
+  const ext = getExt(currentFile.name);
+  const btn = document.getElementById('btnConvert');
+  btn.disabled = true; btn.textContent = '⏳ Converting...';
+
+  showProgress(true, 'Preparing...');
+  setProgress(10);
+
+  try {
+    let blob, outName;
+    const baseName = currentFile.name.replace(/\.[^.]+$/, '');
+
+    // PDF → TXT
+    if (ext === 'pdf' && selectedFormat === 'txt') {
+      const text = await pdfToText(currentFile);
+      blob = new Blob([text], { type: 'text/plain' });
+      outName = baseName + '.txt';
+    }
+    // PDF → Image
+    else if (ext === 'pdf' && (selectedFormat === 'jpg' || selectedFormat === 'png')) {
+      blob = await pdfToImage(currentFile, selectedFormat);
+      outName = baseName + '.' + selectedFormat;
+    }
+    // TXT → PDF
+    else if (ext === 'txt' && selectedFormat === 'pdf') {
+      const text = await readAsText(currentFile);
+      blob = textToPDF(text);
+      outName = baseName + '.pdf';
+    }
+    // Image → PDF
+    else if (['png','jpg','jpeg','webp','gif','bmp'].includes(ext) && selectedFormat === 'pdf') {
+      blob = await imageToPDF(currentFile);
+      outName = baseName + '.pdf';
+    }
+    // Image → Image
+    else if (['png','jpg','jpeg','webp','gif','bmp','svg'].includes(ext) && ['png','jpg','webp'].includes(selectedFormat)) {
+      blob = await imageToImage(currentFile, selectedFormat);
+      outName = baseName + '.' + selectedFormat;
+    }
+    // CSV → XLSX
+    else if (ext === 'csv' && selectedFormat === 'xlsx') {
+      blob = await csvToXlsx(currentFile);
+      outName = baseName + '.xlsx';
+    }
+    // CSV → JSON
+    else if (ext === 'csv' && selectedFormat === 'json') {
+      blob = await csvToJson(currentFile);
+      outName = baseName + '.json';
+    }
+    // XLSX/XLS → CSV
+    else if (['xlsx','xls'].includes(ext) && selectedFormat === 'csv') {
+      blob = await xlsxToCsv(currentFile);
+      outName = baseName + '.csv';
+    }
+    // XLSX/XLS → JSON
+    else if (['xlsx','xls'].includes(ext) && selectedFormat === 'json') {
+      blob = await xlsxToJson(currentFile);
+      outName = baseName + '.json';
+    }
+    // XLS → XLSX
+    else if (ext === 'xls' && selectedFormat === 'xlsx') {
+      blob = await xlsToXlsx(currentFile);
+      outName = baseName + '.xlsx';
+    }
+    // JSON → CSV
+    else if (ext === 'json' && selectedFormat === 'csv') {
+      blob = await jsonToCsv(currentFile);
+      outName = baseName + '.csv';
+    }
+    // DOCX/DOC → TXT
+    else if (['docx','doc'].includes(ext) && selectedFormat === 'txt') {
+      const text = await docxToText(currentFile);
+      blob = new Blob([text], { type: 'text/plain' });
+      outName = baseName + '.txt';
+    }
+    // DOCX → HTML
+    else if (ext === 'docx' && selectedFormat === 'html') {
+      const html = await docxToHtml(currentFile);
+      blob = new Blob([html], { type: 'text/html' });
+      outName = baseName + '.html';
+    }
+    // DOCX/DOC → PDF
+    else if (['docx','doc'].includes(ext) && selectedFormat === 'pdf') {
+      blob = await docxToPdf(currentFile);
+      outName = baseName + '.pdf';
+    }
+    // DOCX → Markdown
+    else if (ext === 'docx' && selectedFormat === 'md') {
+      blob = await docxToMarkdown(currentFile);
+      outName = baseName + '.md';
+    }
+    // TXT → HTML
+    else if (ext === 'txt' && selectedFormat === 'html') {
+      const text = await readAsText(currentFile);
+      blob = new Blob([txtToHtml(text, baseName)], { type: 'text/html' });
+      outName = baseName + '.html';
+    }
+    // TXT → Markdown
+    else if (ext === 'txt' && selectedFormat === 'md') {
+      const text = await readAsText(currentFile);
+      blob = txtToMd(text);
+      outName = baseName + '.md';
+    }
+    // TXT → DOCX
+    else if (ext === 'txt' && selectedFormat === 'docx') {
+      blob = await txtToDocx(currentFile);
+      outName = baseName + '.docx';
+    }
+    // Markdown → HTML
+    else if (['md','markdown'].includes(ext) && selectedFormat === 'html') {
+      const text = await readAsText(currentFile);
+      blob = new Blob([mdToHtml(text, baseName)], { type: 'text/html' });
+      outName = baseName + '.html';
+    }
+    // Markdown → TXT
+    else if (['md','markdown'].includes(ext) && selectedFormat === 'txt') {
+      const text = await readAsText(currentFile);
+      blob = new Blob([mdToTxt(text)], { type: 'text/plain' });
+      outName = baseName + '.txt';
+    }
+    // Markdown → PDF
+    else if (['md','markdown'].includes(ext) && selectedFormat === 'pdf') {
+      blob = await mdToPdf(currentFile);
+      outName = baseName + '.pdf';
+    }
+    // HTML → TXT
+    else if (ext === 'html' && selectedFormat === 'txt') {
+      const text = await readAsText(currentFile);
+      blob = new Blob([htmlToTxt(text)], { type: 'text/plain' });
+      outName = baseName + '.txt';
+    }
+    // HTML → Markdown
+    else if (ext === 'html' && selectedFormat === 'md') {
+      const text = await readAsText(currentFile);
+      blob = new Blob([htmlToMd(text)], { type: 'text/markdown' });
+      outName = baseName + '.md';
+    }
+    // HTML → PDF
+    else if (ext === 'html' && selectedFormat === 'pdf') {
+      blob = await htmlToPdf(currentFile);
+      outName = baseName + '.pdf';
+    }
+    // CSV → HTML
+    else if (ext === 'csv' && selectedFormat === 'html') {
+      blob = await csvToHtml(currentFile);
+      outName = baseName + '.html';
+    }
+    // CSV → Markdown
+    else if (ext === 'csv' && selectedFormat === 'md') {
+      blob = await csvToMd(currentFile);
+      outName = baseName + '.md';
+    }
+    // CSV → TXT
+    else if (ext === 'csv' && selectedFormat === 'txt') {
+      blob = await csvToTxt(currentFile);
+      outName = baseName + '.txt';
+    }
+    // Excel → HTML
+    else if (['xlsx','xls'].includes(ext) && selectedFormat === 'html') {
+      blob = await xlsxToHtml(currentFile);
+      outName = baseName + '.html';
+    }
+    // Excel → Markdown
+    else if (['xlsx','xls'].includes(ext) && selectedFormat === 'md') {
+      blob = await xlsxToMd(currentFile);
+      outName = baseName + '.md';
+    }
+    // Excel → TXT
+    else if (['xlsx','xls'].includes(ext) && selectedFormat === 'txt') {
+      blob = await xlsxToTxt(currentFile);
+      outName = baseName + '.txt';
+    }
+    // JSON → Excel
+    else if (ext === 'json' && selectedFormat === 'xlsx') {
+      blob = await jsonToXlsx(currentFile);
+      outName = baseName + '.xlsx';
+    }
+    // JSON → HTML
+    else if (ext === 'json' && selectedFormat === 'html') {
+      blob = await jsonToHtml(currentFile);
+      outName = baseName + '.html';
+    }
+    // JSON → TXT
+    else if (ext === 'json' && selectedFormat === 'txt') {
+      blob = await jsonToTxt(currentFile);
+      outName = baseName + '.txt';
+    }
+    // JSON → YAML
+    else if (ext === 'json' && selectedFormat === 'yaml') {
+      blob = await jsonToYaml(currentFile);
+      outName = baseName + '.yaml';
+    }
+    // YAML/YML → JSON
+    else if (['yaml','yml'].includes(ext) && selectedFormat === 'json') {
+      blob = await yamlToJson(currentFile);
+      outName = baseName + '.json';
+    }
+    // YAML/YML → TXT
+    else if (['yaml','yml'].includes(ext) && selectedFormat === 'txt') {
+      blob = await csvToTxt(currentFile);
+      outName = baseName + '.txt';
+    }
+    // XML → JSON
+    else if (ext === 'xml' && selectedFormat === 'json') {
+      blob = await xmlToJson(currentFile);
+      outName = baseName + '.json';
+    }
+    // XML → TXT
+    else if (ext === 'xml' && selectedFormat === 'txt') {
+      blob = await xmlToTxt(currentFile);
+      outName = baseName + '.txt';
+    }
+    // RTF → TXT
+    else if (ext === 'rtf' && selectedFormat === 'txt') {
+      blob = await rtfToTxt(currentFile);
+      outName = baseName + '.txt';
+    }
+    // RTF → HTML
+    else if (ext === 'rtf' && selectedFormat === 'html') {
+      blob = await rtfToHtml(currentFile);
+      outName = baseName + '.html';
+    }
+    // Image → ICO
+    else if (['png','jpg','jpeg','webp'].includes(ext) && selectedFormat === 'ico') {
+      blob = await imageToIco(currentFile);
+      outName = baseName + '.ico';
+    }
+    // Image → Base64 TXT
+    else if (['png','jpg','jpeg','webp','gif','bmp'].includes(ext) && selectedFormat === 'txt') {
+      blob = await imageToBase64(currentFile);
+      outName = baseName + '-base64.txt';
+    }
+    // Image → SVG wrapper
+    else if (['png','jpg','jpeg'].includes(ext) && selectedFormat === 'svg') {
+      blob = await imageToSvg(currentFile);
+      outName = baseName + '.svg';
+    }
+    // PDF → SVG
+    else if (ext === 'pdf' && selectedFormat === 'svg') {
+      blob = await pdfToSvg(currentFile);
+      outName = baseName + '.svg';
+    }
+    // SVG → TXT
+    else if (ext === 'svg' && selectedFormat === 'txt') {
+      blob = await svgToTxt(currentFile);
+      outName = baseName + '.txt';
+    }
+    // SVG → PDF
+    else if (ext === 'svg' && selectedFormat === 'pdf') {
+      blob = await svgToPdf(currentFile);
+      outName = baseName + '.pdf';
+    }
+    // SVG → JPG
+    else if (ext === 'svg' && selectedFormat === 'jpg') {
+      blob = await imageToImage(currentFile, 'jpg');
+      outName = baseName + '.jpg';
+    }
+    // ICO → PNG
+    else if (ext === 'ico' && selectedFormat === 'png') {
+      blob = await icoToPng(currentFile);
+      outName = baseName + '.png';
+    }
+    // BMP → WebP
+    else if (ext === 'bmp' && selectedFormat === 'webp') {
+      blob = await imageToImage(currentFile, 'webp');
+      outName = baseName + '.webp';
+    }
+    // WebP → PDF
+    else if (ext === 'webp' && selectedFormat === 'pdf') {
+      blob = await imageToPDF(currentFile);
+      outName = baseName + '.pdf';
+    }
+    // GIF → WebP
+    else if (ext === 'gif' && selectedFormat === 'webp') {
+      blob = await imageToImage(currentFile, 'webp');
+      outName = baseName + '.webp';
+    }
+    else {
+      throw new Error('Conversion not implemented yet.');
+    }
+
+    setProgress(100);
+    if (settings.autoDownload) downloadBlob(blob, outName);
+    addHistory({ name: currentFile.name, out: outName, size: blob.size, status: 'done', time: Date.now() });
+    showStatus('success', `✅ Converted! <strong>${outName}</strong> (${fmtSize(blob.size)}) downloaded.`);
+    toast('✅ Conversion complete!');
+  } catch(err) {
+    addHistory({ name: currentFile.name, out: selectedFormat, size: 0, status: 'fail', time: Date.now() });
+    showStatus('error', '❌ Error: ' + err.message);
+    toast('❌ Conversion failed');
+  }
+
+  btn.disabled = false; btn.textContent = '⚡ Convert Now';
+  showProgress(false);
+}
+
+// ═══════════════════════════════════════════════
+// CONVERTERS
+// ═══════════════════════════════════════════════
+function readAsText(file) {
+  return new Promise((res,rej) => { const r = new FileReader(); r.onload=e=>res(e.target.result); r.onerror=rej; r.readAsText(file); });
+}
+function readAsArrayBuffer(file) {
+  return new Promise((res,rej) => { const r = new FileReader(); r.onload=e=>res(e.target.result); r.onerror=rej; r.readAsArrayBuffer(file); });
+}
+function readAsDataURL(file) {
+  return new Promise((res,rej) => { const r = new FileReader(); r.onload=e=>res(e.target.result); r.onerror=rej; r.readAsDataURL(file); });
+}
+
+async function pdfToText(file) {
+  setProgress(20, 'Loading PDF...');
+  pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+  const ab = await readAsArrayBuffer(file);
+  const pdf = await pdfjsLib.getDocument({ data: ab }).promise;
+  let text = '';
+  for (let i = 1; i <= pdf.numPages; i++) {
+    setProgress(20 + (i/pdf.numPages)*70, `Extracting page ${i}/${pdf.numPages}...`);
+    const page = await pdf.getPage(i);
+    const content = await page.getTextContent();
+    text += content.items.map(s=>s.str).join(' ') + '\n\n';
+  }
+  return text;
+}
+
+async function pdfToImage(file, fmt) {
+  setProgress(20, 'Loading PDF...');
+  pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+  const ab = await readAsArrayBuffer(file);
+  const pdf = await pdfjsLib.getDocument({ data: ab }).promise;
+  setProgress(50, 'Rendering page...');
+  const page = await pdf.getPage(1);
+  const viewport = page.getViewport({ scale: 2 });
+  const canvas = document.getElementById('hiddenCanvas');
+  canvas.width = viewport.width; canvas.height = viewport.height;
+  const ctx = canvas.getContext('2d');
+  ctx.fillStyle = '#fff'; ctx.fillRect(0,0,canvas.width,canvas.height);
+  await page.render({ canvasContext: ctx, viewport }).promise;
+  setProgress(90, 'Encoding image...');
+  return new Promise(res => canvas.toBlob(res, fmt==='jpg'?'image/jpeg':'image/png', settings.quality));
+}
+
+async function imageToImage(file, fmt) {
+  setProgress(30, 'Loading image...');
+  const url = await readAsDataURL(file);
+  return new Promise((res,rej) => {
+    const img = new Image();
+    img.onload = () => {
+      setProgress(70, 'Converting...');
+      const canvas = document.getElementById('hiddenCanvas');
+      canvas.width = img.width; canvas.height = img.height;
+      const ctx = canvas.getContext('2d');
+      ctx.fillStyle = '#fff'; ctx.fillRect(0,0,canvas.width,canvas.height);
+      ctx.drawImage(img, 0, 0);
+      setProgress(90);
+      const mime = fmt==='webp'?'image/webp':fmt==='jpg'?'image/jpeg':'image/png';
+      canvas.toBlob(res, mime, settings.quality);
+    };
+    img.onerror = rej;
+    img.src = url;
+  });
+}
+
+async function imageToPDF(file) {
+  setProgress(30, 'Loading image...');
+  const url = await readAsDataURL(file);
+  return new Promise((res,rej) => {
+    const img = new Image();
+    img.onload = () => {
+      setProgress(60, 'Building PDF...');
+      const W = 595, H = 842; // A4 pt
+      let iW = img.width, iH = img.height;
+      const scale = Math.min((W-40)/iW, (H-40)/iH);
+      iW *= scale; iH *= scale;
+      const x = (W-iW)/2, y = (H-iH)/2;
+      const canvas = document.getElementById('hiddenCanvas');
+      canvas.width = iW; canvas.height = iH;
+      const ctx = canvas.getContext('2d');
+      ctx.drawImage(img, 0, 0, iW, iH);
+      const dataUrl = canvas.toDataURL('image/jpeg', 0.9);
+      const b64 = dataUrl.split(',')[1];
+      setProgress(85, 'Encoding PDF...');
+      const pdf = buildSimplePDF(W, H, x, y, iW, iH, b64);
+      res(new Blob([pdf], { type: 'application/pdf' }));
+    };
+    img.onerror = rej; img.src = url;
+  });
+}
+
+function textToPDF(text) {
+  const W=595, H=842, margin=40, lineH=14, fontSize=10;
+  const words = text.replace(/\r/g,'').split('\n');
+  const lines = [];
+  words.forEach(line => {
+    const maxChars = Math.floor((W-margin*2)/(fontSize*0.55));
+    if (line.length === 0) { lines.push(''); return; }
+    for (let i=0; i<line.length; i+=maxChars) lines.push(line.substring(i,i+maxChars));
+  });
+  let pages = [], page = [], y = H-margin;
+  lines.forEach(l => {
+    if (y < margin+lineH) { pages.push(page); page=[]; y=H-margin; }
+    page.push({ text: l, y }); y -= lineH;
+  });
+  if (page.length) pages.push(page);
+
+  let pdf = `%PDF-1.4\n`;
+  const objs = [];
+  const addObj = (content) => { objs.push({ id: objs.length+1, content }); return objs.length; };
+
+  const fontId = addObj(`<< /Type /Font /Subtype /Type1 /BaseFont /Courier >>`);
+  const pageIds = pages.map(pg => {
+    const stream = pg.map(l => `BT /F1 ${fontSize} Tf ${margin} ${l.y} Td (${l.text.replace(/[()\\]/g,'\\$&')}) Tj ET`).join('\n');
+    const contentId = addObj(`<< /Length ${stream.length} >>\nstream\n${stream}\nendstream`);
+    return addObj(`<< /Type /Page /MediaBox [0 0 ${W} ${H}] /Contents ${contentId} 0 R /Resources << /Font << /F1 ${fontId} 0 R >> >> /Parent 3 0 R >>`);
+  });
+  const pagesId = addObj(`<< /Type /Pages /Kids [${pageIds.map(i=>i+' 0 R').join(' ')}] /Count ${pageIds.length} >>`);
+  const catalogId = addObj(`<< /Type /Catalog /Pages ${pagesId} 0 R >>`);
+
+  let body = '', offsets = [];
+  objs.forEach(o => {
+    offsets.push(pdf.length + body.length);
+    body += `${o.id} 0 obj\n${o.content}\nendobj\n`;
+  });
+  const xrefOffset = pdf.length + body.length;
+  pdf += body;
+  pdf += `xref\n0 ${objs.length+1}\n0000000000 65535 f \n`;
+  offsets.forEach(o => pdf += String(o).padStart(10,'0') + ' 00000 n \n');
+  pdf += `trailer\n<< /Size ${objs.length+1} /Root ${catalogId} 0 R >>\nstartxref\n${xrefOffset}\n%%EOF`;
+  return new Blob([pdf], { type: 'application/pdf' });
+}
+
+function buildSimplePDF(W, H, x, y, iW, iH, b64) {
+  const imgLen = b64.length;
+  let pdf = `%PDF-1.4\n`;
+  const stream1 = `q ${iW} 0 0 ${iH} ${x} ${y} cm /Im1 Do Q`;
+  const objs = [
+    `<< /Type /XObject /Subtype /Image /Width ${Math.round(iW)} /Height ${Math.round(iH)} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${imgLen} >>\nstream\n`,
+    `<< /Length ${stream1.length} >>\nstream\n${stream1}\nendstream`,
+    `<< /Type /Page /MediaBox [0 0 ${W} ${H}] /Contents 2 0 R /Resources << /XObject << /Im1 1 0 R >> >> /Parent 4 0 R >>`,
+    `<< /Type /Pages /Kids [3 0 R] /Count 1 >>`,
+    `<< /Type /Catalog /Pages 4 0 R >>`,
+  ];
+  let body='', offsets=[];
+  objs.forEach((o,i)=>{
+    offsets.push(pdf.length+body.length);
+    if(i===0) body+=`1 0 obj\n${o}`;
+    else body+=`${i+1} 0 obj\n${o}\nendobj\n`;
+  });
+  // Manually inject binary image after first obj
+  const xo=pdf.length+body.length;
+  pdf+=body;
+  // Actually rebuild properly
+  let out='%PDF-1.4\n'; const os=[];
+  const imgObj=`1 0 obj\n<< /Type /XObject /Subtype /Image /Width ${Math.round(iW)} /Height ${Math.round(iH)} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${imgLen} >>\nstream\n`;
+  os.push(out.length); out+=imgObj;
+  // We'll encode b64 back to binary in download
+  out+='[IMGDATA]\nendstream\nendobj\n';
+  const s2=`q ${iW} 0 0 ${iH} ${x} ${y} cm /Im1 Do Q`;
+  os.push(out.length); out+=`2 0 obj\n<< /Length ${s2.length} >>\nstream\n${s2}\nendstream\nendobj\n`;
+  os.push(out.length); out+=`3 0 obj\n<< /Type /Page /MediaBox [0 0 ${W} ${H}] /Contents 2 0 R /Resources << /XObject << /Im1 1 0 R >> >> /Parent 4 0 R >>\nendobj\n`;
+  os.push(out.length); out+=`4 0 obj\n<< /Type /Pages /Kids [3 0 R] /Count 1 >>\nendobj\n`;
+  os.push(out.length); out+=`5 0 obj\n<< /Type /Catalog /Pages 4 0 R >>\nendobj\n`;
+  const xref=out.length;
+  out+=`xref\n0 6\n0000000000 65535 f \n`;
+  os.forEach(o=>out+=String(o).padStart(10,'0')+' 00000 n \n');
+  out+=`trailer\n<< /Size 6 /Root 5 0 R >>\nstartxref\n${xref}\n%%EOF`;
+
+  // Replace placeholder with actual binary
+  const imgBin = atob(b64);
+  const imgBytes = new Uint8Array(imgBin.length);
+  for(let i=0;i<imgBin.length;i++) imgBytes[i]=imgBin.charCodeAt(i);
+  const beforeImg = out.indexOf('[IMGDATA]');
+  const afterImg = beforeImg + '[IMGDATA]'.length;
+  const enc = new TextEncoder();
+  const part1 = enc.encode(out.substring(0, beforeImg));
+  const part2 = enc.encode(out.substring(afterImg));
+  const merged = new Uint8Array(part1.length + imgBytes.length + part2.length);
+  merged.set(part1); merged.set(imgBytes, part1.length); merged.set(part2, part1.length+imgBytes.length);
+  return merged;
+}
+
+async function csvToXlsx(file) {
+  setProgress(30, 'Parsing CSV...');
+  const text = await readAsText(file);
+  const result = Papa.parse(text, { header: false, skipEmptyLines: true });
+  setProgress(70, 'Building Excel...');
+  const wb = XLSX.utils.book_new();
+  const ws = XLSX.utils.aoa_to_sheet(result.data);
+  XLSX.utils.book_append_sheet(wb, ws, 'Sheet1');
+  const ab = XLSX.write(wb, { bookType: 'xlsx', type: 'array' });
+  return new Blob([ab], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+}
+
+async function csvToJson(file) {
+  setProgress(40, 'Parsing CSV...');
+  const text = await readAsText(file);
+  const result = Papa.parse(text, { header: true, skipEmptyLines: true });
+  setProgress(80);
+  return new Blob([JSON.stringify(result.data, null, 2)], { type: 'application/json' });
+}
+
+async function xlsxToCsv(file) {
+  setProgress(30, 'Reading Excel...');
+  const ab = await readAsArrayBuffer(file);
+  const wb = XLSX.read(ab, { type: 'array' });
+  const ws = wb.Sheets[wb.SheetNames[0]];
+  setProgress(80, 'Generating CSV...');
+  const csv = XLSX.utils.sheet_to_csv(ws);
+  return new Blob([csv], { type: 'text/csv' });
+}
+
+async function xlsxToJson(file) {
+  setProgress(30, 'Reading Excel...');
+  const ab = await readAsArrayBuffer(file);
+  const wb = XLSX.read(ab, { type: 'array' });
+  const ws = wb.Sheets[wb.SheetNames[0]];
+  setProgress(80);
+  const json = XLSX.utils.sheet_to_json(ws);
+  return new Blob([JSON.stringify(json, null, 2)], { type: 'application/json' });
+}
+
+async function xlsToXlsx(file) {
+  setProgress(40, 'Converting...');
+  const ab = await readAsArrayBuffer(file);
+  const wb = XLSX.read(ab, { type: 'array' });
+  setProgress(80);
+  const out = XLSX.write(wb, { bookType: 'xlsx', type: 'array' });
+  return new Blob([out], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+}
+
+async function docxToText(file) {
+  setProgress(20, 'Reading Word document...');
+  const ab = await readAsArrayBuffer(file);
+  try {
+    const zip = await JSZip.loadAsync(ab);
+    const xmlFile = zip.file('word/document.xml');
+    if (!xmlFile) throw new Error('Invalid DOCX file');
+    setProgress(60, 'Extracting text...');
+    const xml = await xmlFile.async('string');
+    // Extract text from XML, preserving paragraphs
+    const parser = new DOMParser();
+    const doc = parser.parseFromString(xml, 'application/xml');
+    const paragraphs = doc.querySelectorAll('p');
+    let text = '';
+    paragraphs.forEach(p => {
+      const runs = p.querySelectorAll('t');
+      let line = '';
+      runs.forEach(r => line += r.textContent);
+      text += line + '\n';
+    });
+    setProgress(90);
+    return text.trim() || '(No text content found)';
+  } catch(e) {
+    throw new Error('Could not read DOCX: ' + e.message);
+  }
+}
+
+async function docxToHtml(file) {
+  setProgress(20, 'Reading Word document...');
+  const ab = await readAsArrayBuffer(file);
+  try {
+    const zip = await JSZip.loadAsync(ab);
+    const xmlFile = zip.file('word/document.xml');
+    if (!xmlFile) throw new Error('Invalid DOCX file');
+    setProgress(50, 'Converting to HTML...');
+    const xml = await xmlFile.async('string');
+    const parser = new DOMParser();
+    const doc = parser.parseFromString(xml, 'application/xml');
+    const paragraphs = doc.querySelectorAll('p');
+    let bodyHtml = '';
+    paragraphs.forEach(p => {
+      const runs = p.querySelectorAll('t');
+      let line = '';
+      runs.forEach(r => line += r.textContent);
+      const isBold = p.querySelector('b') !== null;
+      const isHeading = p.querySelector('pStyle') !== null &&
+        (p.querySelector('pStyle')?.getAttribute('w:val') || '').match(/Heading/i);
+      if (!line.trim()) { bodyHtml += '<br>'; return; }
+      if (isHeading) bodyHtml += `<h2>${line}</h2>\n`;
+      else if (isBold) bodyHtml += `<p><strong>${line}</strong></p>\n`;
+      else bodyHtml += `<p>${line}</p>\n`;
+    });
+    setProgress(90);
+    const fileName = file.name.replace(/\.docx?$/i,'');
+    return `<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>${fileName}</title>
+<style>
+  body { font-family: Georgia, serif; max-width: 800px; margin: 40px auto; padding: 0 20px; line-height: 1.7; color: #1a1a1a; }
+  h1 { font-size: 28px; margin-bottom: 24px; }
+  h2 { font-size: 20px; margin-top: 28px; }
+  p { margin: 10px 0; }
+</style>
+</head>
+<body>
+<h1>${fileName}</h1>
+${bodyHtml}
+</body>
+</html>`;
+  } catch(e) {
+    throw new Error('Could not convert DOCX: ' + e.message);
+  }
+}
+
+async function jsonToCsv(file) {
+  setProgress(40, 'Parsing JSON...');
+  const text = await readAsText(file);
+  const data = JSON.parse(text);
+  setProgress(80);
+  const csv = Papa.unparse(Array.isArray(data) ? data : [data]);
+  return new Blob([csv], { type: 'text/csv' });
+}
+
+// ═══════════════════════════════════════════════
+// TOOLS
+// ═══════════════════════════════════════════════
+function openTool(id) {
+  document.getElementById('sheet-'+id).classList.add('open');
+}
+function closeOverlay(id) { document.getElementById(id).classList.remove('open'); }
+function closeSheet(e, id) { if(e.target === document.getElementById(id)) closeOverlay(id); }
+
+// OCR
+async function handleOCR(e) {
+  const file = e.target.files[0]; if(!file) return;
+  document.getElementById('ocrStatus').innerHTML = `<div class="status-box status-info pulsing"><span>🔍</span><span>Running OCR... this may take a moment</span></div>`;
+  document.getElementById('ocrResult').style.display='none';
+  document.getElementById('ocrActions').style.display='none';
+  try {
+    const { data: { text } } = await Tesseract.recognize(file, 'eng');
+    ocrText = text;
+    document.getElementById('ocrStatus').innerHTML = `<div class="status-box status-success"><span>✅</span><span>Text extracted successfully!</span></div>`;
+    document.getElementById('ocrResult').style.display='block';
+    document.getElementById('ocrResult').textContent = text;
+    document.getElementById('ocrActions').style.display='block';
+  } catch(err) {
+    document.getElementById('ocrStatus').innerHTML = `<div class="status-box status-error"><span>❌</span><span>${err.message}</span></div>`;
+  }
+}
+function downloadOCR() { downloadBlob(new Blob([ocrText],{type:'text/plain'}), 'ocr-result.txt'); }
+function copyOCR() { navigator.clipboard.writeText(ocrText).then(()=>toast('📋 Copied!')); }
+
+// COMPRESS
+let compressOrigFile = null;
+async function handleCompress(e) {
+  const file = e.target.files[0]; if(!file) return;
+  compressOrigFile = file;
+  compressedBlob = null;
+  document.getElementById('qualitySliderWrap').style.display='block';
+  document.getElementById('compressStatus').innerHTML = `<div class="status-box status-info"><span>ℹ️</span><span>Original: <strong>${file.name}</strong> (${fmtSize(file.size)}). Adjust quality and compress.</span></div>`;
+  document.getElementById('compressActions').style.display='block';
+  document.getElementById('compressActions').innerHTML = `<button class="btn-convert" onclick="doCompress()">🗜️ Compress Image</button>`;
+}
+async function doCompress() {
+  const q = parseInt(document.getElementById('qualitySlider').value)/100;
+  const url = await readAsDataURL(compressOrigFile);
+  const img = new Image();
+  img.onload = () => {
+    const canvas = document.getElementById('hiddenCanvas');
+    canvas.width=img.width; canvas.height=img.height;
+    canvas.getContext('2d').drawImage(img,0,0);
+    canvas.toBlob(blob => {
+      compressedBlob = blob;
+      const saved = ((1 - blob.size/compressOrigFile.size)*100).toFixed(1);
+      document.getElementById('compressStatus').innerHTML = `<div class="status-box status-success"><span>✅</span><span>Compressed: ${fmtSize(blob.size)} (saved ${saved}%)</span></div>`;
+      document.getElementById('compressActions').innerHTML = `<button class="btn-convert" onclick="downloadCompressed()">⬇ Download Compressed</button>`;
+    }, 'image/jpeg', q);
+  };
+  img.src = url;
+}
+function downloadCompressed() {
+  if(compressedBlob) downloadBlob(compressedBlob, 'compressed-' + (compressOrigFile?.name||'image.jpg'));
+}
+
+// MERGE
+async function handleMergeAdd(e) {
+  const files = Array.from(e.target.files);
+  files.forEach(f => mergeFiles.push(f));
+  renderMergeList();
+}
+function renderMergeList() {
+  const list = document.getElementById('mergeList');
+  list.innerHTML = mergeFiles.map((f,i)=>`
+    <div class="merge-item">
+      <span class="merge-handle">⠿</span>
+      <span class="merge-name">${f.name}</span>
+      <span style="font-size:11px;color:var(--muted2)">${fmtSize(f.size)}</span>
+      <button onclick="mergeFiles.splice(${i},1);renderMergeList()" style="background:none;border:none;color:var(--muted);cursor:pointer;font-size:14px">✕</button>
+    </div>
+  `).join('');
+  document.getElementById('btnMerge').disabled = mergeFiles.length < 2;
+}
+async function startMerge() {
+  document.getElementById('btnMerge').textContent = '⏳ Merging...';
+  try {
+    // Simple merge: concatenate PDF bytes (basic approach)
+    toast('📎 PDF merge requires server-side tools for full compatibility. Downloading files as ZIP instead.');
+    const zip = new JSZip();
+    mergeFiles.forEach((f,i) => zip.file(`page-${i+1}-${f.name}`, f));
+    const blob = await zip.generateAsync({type:'blob'});
+    downloadBlob(blob, 'merged-pdfs.zip');
+    addHistory({ name: 'Merge ('+mergeFiles.length+' files)', out: 'zip', size: blob.size, status: 'done', time: Date.now() });
+  } catch(e) { toast('❌ ' + e.message); }
+  document.getElementById('btnMerge').textContent = '📎 Merge PDFs';
+}
+
+// SPLIT
+let splitPdf = null;
+async function handleSplitLoad(e) {
+  splitPdfFile = e.target.files[0]; if(!splitPdfFile) return;
+  pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+  const ab = await readAsArrayBuffer(splitPdfFile);
+  splitPdf = await pdfjsLib.getDocument({ data: ab }).promise;
+  document.getElementById('splitInfo').style.display='block';
+  document.getElementById('splitPageCount').textContent = `PDF loaded: ${splitPdf.numPages} pages`;
+  document.getElementById('splitFrom').max = splitPdf.numPages;
+  document.getElementById('splitTo').max = splitPdf.numPages;
+  document.getElementById('splitTo').value = splitPdf.numPages;
+}
+async function startSplit() {
+  const from = parseInt(document.getElementById('splitFrom').value);
+  const to = parseInt(document.getElementById('splitTo').value);
+  if (from > to) { toast('⚠️ "From" must be ≤ "To"'); return; }
+  toast(`✂️ Extracting pages ${from}–${to} as images ZIP...`);
+  try {
+    const zip = new JSZip();
+    for (let i = from; i <= to; i++) {
+      const page = await splitPdf.getPage(i);
+      const vp = page.getViewport({ scale: 1.5 });
+      const canvas = document.getElementById('hiddenCanvas');
+      canvas.width=vp.width; canvas.height=vp.height;
+      const ctx=canvas.getContext('2d');
+      ctx.fillStyle='#fff'; ctx.fillRect(0,0,canvas.width,canvas.height);
+      await page.render({ canvasContext: ctx, viewport: vp }).promise;
+      const dataUrl = canvas.toDataURL('image/png');
+      const b64 = dataUrl.split(',')[1];
+      zip.file(`page-${i}.png`, b64, { base64: true });
+    }
+    const blob = await zip.generateAsync({ type: 'blob' });
+    downloadBlob(blob, 'split-pages.zip');
+    addHistory({ name: splitPdfFile.name, out: 'split zip', size: blob.size, status: 'done', time: Date.now() });
+  } catch(e) { toast('❌ ' + e.message); }
+}
+
+// WATERMARK
+async function handleWatermark(e) {
+  wmFile = e.target.files[0]; if(!wmFile) return;
+  document.getElementById('wmControls').style.display='block';
+}
+async function applyWatermark() {
+  if(!wmFile) return;
+  const url = await readAsDataURL(wmFile);
+  const img = new Image();
+  img.onload = () => {
+    const canvas = document.getElementById('hiddenCanvas');
+    canvas.width=img.width; canvas.height=img.height;
+    const ctx=canvas.getContext('2d');
+    ctx.drawImage(img,0,0);
+    const text = document.getElementById('wmText').value || 'WATERMARK';
+    const color = document.getElementById('wmColor').value;
+    const opacity = parseInt(document.getElementById('wmOpacity').value)/100;
+    ctx.save();
+    ctx.globalAlpha = opacity;
+    ctx.fillStyle = color;
+    const fontSize = Math.max(20, img.width/15);
+    ctx.font = `bold ${fontSize}px sans-serif`;
+    ctx.textAlign='center'; ctx.textBaseline='middle';
+    ctx.translate(img.width/2, img.height/2);
+    ctx.rotate(-Math.PI/6);
+    ctx.fillText(text, 0, 0);
+    ctx.restore();
+    canvas.toBlob(blob => {
+      downloadBlob(blob, 'watermarked-'+wmFile.name);
+      toast('💧 Watermark applied!');
+    }, 'image/png');
+  };
+  img.src=url;
+}
+
+// METADATA
+async function handleMetadata(e) {
+  const file = e.target.files[0]; if(!file) return;
+  const ext = getExt(file.name);
+  let rows = [
+    ['Name', file.name],
+    ['Size', fmtSize(file.size) + ` (${file.size.toLocaleString()} bytes)`],
+    ['Type', file.type || 'Unknown'],
+    ['Extension', '.'+ext.toUpperCase()],
+    ['Last Modified', new Date(file.lastModified).toLocaleString()],
+  ];
+  if (['png','jpg','jpeg','webp'].includes(ext)) {
+    const url = await readAsDataURL(file);
+    await new Promise(res => {
+      const img=new Image(); img.onload=()=>{
+        rows.push(['Dimensions', img.width+'×'+img.height+' px']);
+        rows.push(['Aspect Ratio', (img.width/img.height).toFixed(2)+':1']);
+        res();
+      }; img.src=url;
+    });
+  }
+  document.getElementById('metaResult').innerHTML = `
+    <div style="margin-top:10px">
+    ${rows.map(([k,v])=>`
+      <div style="display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px solid var(--border);font-size:13px">
+        <span style="color:var(--muted2)">${k}</span>
+        <span style="font-family:var(--font-mono);font-size:11px;text-align:right;max-width:60%">${v}</span>
+      </div>`).join('')}
+    </div>`;
+}
+
+// ═══════════════════════════════════════════════
+// BATCH
+// ═══════════════════════════════════════════════
+const BATCH_FORMATS = {
+  image: ['png','jpg','webp'],
+  doc: ['txt','csv'],
+};
+
+function handleBatchSelect(e) { addBatchFiles(Array.from(e.target.files)); }
+function addBatchFiles(files) {
+  files.forEach(f => batchFiles.push({ file: f, status: 'pending' }));
+  renderBatchList();
+}
+
+function renderBatchList() {
+  const empty = document.getElementById('batchEmpty');
+  const controls = document.getElementById('batchControls');
+  const list = document.getElementById('batchList');
+  if (batchFiles.length === 0) {
+    empty.style.display='block'; controls.style.display='none'; list.innerHTML=''; return;
+  }
+  empty.style.display='none'; controls.style.display='block';
+  list.innerHTML = batchFiles.map((b,i)=>`
+    <div class="batch-item">
+      <span style="font-size:18px">${getIcon(getExt(b.file.name))}</span>
+      <span class="batch-name">${b.file.name}</span>
+      <span class="batch-status">${b.status==='done'?'✅':b.status==='fail'?'❌':'⏳'}</span>
+      <button class="batch-remove" onclick="batchFiles.splice(${i},1);renderBatchList()">✕</button>
+    </div>
+  `).join('');
+
+  // Build format buttons based on file types
+  const exts = [...new Set(batchFiles.map(b=>getExt(b.file.name)))];
+  const fmts = new Set();
+  exts.forEach(e => { if(CONVERSIONS[e]) CONVERSIONS[e].forEach(c=>fmts.add(c.to)); });
+  document.getElementById('batchFormatBtns').innerHTML = [...fmts].map(f=>`
+    <button onclick="selectBatchFmt(this,'${f}')" style="background:var(--surface2);border:1px solid var(--border);color:var(--muted2);border-radius:8px;padding:6px 14px;font-size:12px;font-family:var(--font-mono);cursor:pointer;transition:all 0.2s" data-fmt="${f}">${f.toUpperCase()}</button>
+  `).join('');
+}
+
+let batchTargetFmt = null;
+function selectBatchFmt(el, fmt) {
+  document.querySelectorAll('#batchFormatBtns button').forEach(b=>b.style.cssText='background:var(--surface2);border:1px solid var(--border);color:var(--muted2);border-radius:8px;padding:6px 14px;font-size:12px;font-family:var(--font-mono);cursor:pointer;transition:all 0.2s');
+  el.style.cssText='background:rgba(232,240,96,0.1);border:1px solid var(--accent);color:var(--accent);border-radius:8px;padding:6px 14px;font-size:12px;font-family:var(--font-mono);cursor:pointer;transition:all 0.2s';
+  batchTargetFmt = fmt;
+}
+
+async function startBatchConvert() {
+  if (!batchTargetFmt) { toast('⚠️ Select an output format first'); return; }
+  const btn = document.getElementById('btnBatchConvert');
+  btn.disabled=true; btn.textContent='⏳ Converting...';
+  let done=0, fail=0;
+  for (let i=0; i<batchFiles.length; i++) {
+    const b = batchFiles[i];
+    const ext = getExt(b.file.name);
+    const convs = CONVERSIONS[ext];
+    if (!convs || !convs.find(c=>c.to===batchTargetFmt)) { b.status='fail'; fail++; renderBatchList(); continue; }
+    try {
+      currentFile = b.file; selectedFormat = batchTargetFmt;
+      // Temporarily suppress history per item
+      const origSave = settings.saveHistory; settings.saveHistory=false;
+      await startConvertSilent(b.file, batchTargetFmt);
+      settings.saveHistory=origSave;
+      b.status='done'; done++;
+    } catch(e) { b.status='fail'; fail++; }
+    renderBatchList();
+  }
+  addHistory({ name: `Batch (${batchFiles.length} files)`, out: batchTargetFmt, size: 0, status: done>0?'done':'fail', time: Date.now() });
+  toast(`✅ Done! ${done} converted, ${fail} failed`);
+  btn.disabled=false; btn.textContent='⚡ Convert All';
+}
+
+async function startConvertSilent(file, fmt) {
+  const ext = getExt(file.name);
+  const baseName = file.name.replace(/\.[^.]+$/,'');
+  let blob;
+  if (ext==='csv'&&fmt==='xlsx') blob=await csvToXlsx(file);
+  else if (ext==='csv'&&fmt==='json') blob=await csvToJson(file);
+  else if (['xlsx','xls'].includes(ext)&&fmt==='csv') blob=await xlsxToCsv(file);
+  else if (['xlsx','xls'].includes(ext)&&fmt==='json') blob=await xlsxToJson(file);
+  else if (['png','jpg','jpeg','webp','gif','bmp'].includes(ext)&&['png','jpg','webp'].includes(fmt)) blob=await imageToImage(file, fmt);
+  else if (['png','jpg','jpeg','webp'].includes(ext)&&fmt==='pdf') blob=await imageToPDF(file);
+  else throw new Error('Not supported');
+  if (blob) downloadBlob(blob, baseName+'.'+fmt);
+}
+
+function clearBatch() { batchFiles=[]; renderBatchList(); }
+
+// ═══════════════════════════════════════════════
+// HISTORY
+// ═══════════════════════════════════════════════
+function addHistory(entry) {
+  if (!settings.saveHistory) return;
+  history.unshift(entry);
+  if (history.length > 50) history.pop();
+  localStorage.setItem('sc_history', JSON.stringify(history));
+}
+
+function renderHistory() {
+  const list = document.getElementById('historyList');
+  const empty = document.getElementById('historyEmpty');
+  const btn = document.getElementById('btnClearHistory');
+  const total = history.length;
+  const success = history.filter(h=>h.status==='done').length;
+  const fail = history.filter(h=>h.status==='fail').length;
+  document.getElementById('statTotal').textContent = total;
+  document.getElementById('statSuccess').textContent = success;
+  document.getElementById('statFailed').textContent = fail;
+  if (total===0) { empty.style.display='block'; list.innerHTML=''; btn.style.display='none'; return; }
+  empty.style.display='none'; btn.style.display='block';
+  list.innerHTML = history.map(h=>`
+    <div class="history-item">
+      <span class="history-icon">${getIcon(getExt(h.name))}</span>
+      <div class="history-info">
+        <div class="history-name">${h.name}</div>
+        <div class="history-meta">→ ${h.out.toUpperCase()} · ${h.size?fmtSize(h.size):''} · ${timeAgo(h.time)}</div>
+      </div>
+      <span class="history-status ${h.status==='done'?'status-done':'status-fail'}">${h.status==='done'?'Done':'Failed'}</span>
+    </div>
+  `).join('');
+}
+
+function clearHistory() {
+  history=[]; localStorage.removeItem('sc_history');
+  renderHistory(); toast('🗑️ History cleared');
+}
+
+function timeAgo(ts) {
+  const d = Date.now()-ts;
+  if(d<60000) return 'just now';
+  if(d<3600000) return Math.floor(d/60000)+'m ago';
+  if(d<86400000) return Math.floor(d/3600000)+'h ago';
+  return Math.floor(d/86400000)+'d ago';
+}
+
+// ═══════════════════════════════════════════════
+// SETTINGS
+// ═══════════════════════════════════════════════
+function toggleDark() {
+  settings.dark = !settings.dark;
+  document.getElementById('darkToggle').classList.toggle('on', settings.dark);
+  document.body.classList.toggle('light', !settings.dark);
+  saveSettings();
+}
+function toggleSetting(key) {
+  settings[key] = !settings[key];
+  const el = document.getElementById(key+'Toggle');
+  if(el) el.classList.toggle('on', settings[key]);
+  saveSettings();
+}
+function saveSetting(key, val) { settings[key]=val; saveSettings(); }
+function saveSettings() { localStorage.setItem('sc_settings', JSON.stringify(settings)); }
+
+function updateStorage() {
+  let total = 0;
+  for(let k in localStorage) { if(localStorage.hasOwnProperty(k)) total+=localStorage[k].length*2; }
+  document.getElementById('storageUsed').textContent = fmtSize(total) + ' used';
+}
+
+// ═══════════════════════════════════════════════
+// UI HELPERS
+// ═══════════════════════════════════════════════
+function showProgress(show, text='Converting...') {
+  document.getElementById('progressWrap').style.display = show?'block':'none';
+  document.getElementById('progressText').textContent = text;
+  if(!show) setProgress(0);
+}
+function setProgress(pct, text) {
+  document.getElementById('progressFill').style.width = pct+'%';
+  document.getElementById('progressPct').textContent = Math.round(pct)+'%';
+  if(text) document.getElementById('progressText').textContent=text;
+}
+function showStatus(type, msg) {
+  document.getElementById('convertStatus').innerHTML = `<div class="status-box status-${type}" style="margin-bottom:10px">${msg}</div>`;
+}
+function toast(msg) {
+  const t=document.getElementById('toast'); t.textContent=msg; t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'), 3000);
+}
+function downloadBlob(blob, name) {
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a'); a.href=url; a.download=name; a.click();
+  setTimeout(()=>URL.revokeObjectURL(url), 3000);
+}
+
+
+
+// ═══════════════════════════════════════════════
+// EXPANDED CONVERTERS
+// ═══════════════════════════════════════════════
+
+// DOCX → PDF (render text into PDF)
+async function docxToPdf(file) {
+  setProgress(20, 'Reading Word document...');
+  const text = await docxToText(file);
+  setProgress(70, 'Building PDF...');
+  return textToPDF(text);
+}
+
+// DOCX → Markdown
+async function docxToMarkdown(file) {
+  setProgress(20, 'Reading Word document...');
+  const ab = await readAsArrayBuffer(file);
+  const zip = await JSZip.loadAsync(ab);
+  const xmlFile = zip.file('word/document.xml');
+  if (!xmlFile) throw new Error('Invalid DOCX file');
+  const xml = await xmlFile.async('string');
+  const parser = new DOMParser();
+  const doc = parser.parseFromString(xml, 'application/xml');
+  const paragraphs = doc.querySelectorAll('p');
+  let md = '';
+  setProgress(60, 'Converting...');
+  paragraphs.forEach(p => {
+    const styleEl = p.querySelector('pStyle');
+    const style = styleEl ? (styleEl.getAttribute('w:val') || '') : '';
+    const runs = p.querySelectorAll('t');
+    let line = ''; runs.forEach(r => line += r.textContent);
+    if (!line.trim()) { md += '\n'; return; }
+    if (style.match(/Heading1/i)) md += '# ' + line + '\n\n';
+    else if (style.match(/Heading2/i)) md += '## ' + line + '\n\n';
+    else if (style.match(/Heading3/i)) md += '### ' + line + '\n\n';
+    else {
+      const isBold = p.querySelector('b') !== null;
+      const isItalic = p.querySelector('i') !== null;
+      if (isBold && isItalic) md += '***' + line + '***\n\n';
+      else if (isBold) md += '**' + line + '**\n\n';
+      else if (isItalic) md += '*' + line + '*\n\n';
+      else md += line + '\n\n';
+    }
+  });
+  setProgress(90);
+  return new Blob([md.trim()], { type: 'text/markdown' });
+}
+
+// TXT → DOCX (minimal valid docx via JSZip)
+async function txtToDocx(file) {
+  setProgress(20, 'Reading text...');
+  const text = await readAsText(file);
+  setProgress(50, 'Building Word document...');
+  const lines = text.split('\n');
+  const paragraphs = lines.map(l => {
+    const escaped = l.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+    return `<w:p><w:r><w:t xml:space="preserve">${escaped}</w:t></w:r></w:p>`;
+  }).join('\n');
+
+  const docXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<w:document xmlns:wpc="http://schemas.microsoft.com/office/word/2010/wordprocessingCanvas"
+  xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"
+  xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">
+<w:body>${paragraphs}<w:sectPr/></w:body></w:document>`;
+
+  const relsXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
+<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/>
+</Relationships>`;
+
+  const wordRelsXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
+</Relationships>`;
+
+  const contentTypes = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">
+<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>
+<Default Extension="xml" ContentType="application/xml"/>
+<Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/>
+</Types>`;
+
+  const zip = new JSZip();
+  zip.file('[Content_Types].xml', contentTypes);
+  zip.file('_rels/.rels', relsXml);
+  zip.file('word/document.xml', docXml);
+  zip.file('word/_rels/document.xml.rels', wordRelsXml);
+  setProgress(85);
+  const blob = await zip.generateAsync({ type: 'blob', mimeType: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' });
+  return blob;
+}
+
+// TXT → HTML
+function txtToHtml(text, title) {
+  const escaped = text.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  const paras = escaped.split('\n').map(l => l.trim() ? `<p>${l}</p>` : '<br>').join('\n');
+  return `<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><title>${title}</title>
+<style>body{font-family:Georgia,serif;max-width:800px;margin:40px auto;padding:0 20px;line-height:1.8;color:#1a1a1a;}p{margin:10px 0;}</style>
+</head><body>${paras}</body></html>`;
+}
+
+// TXT → Markdown (just rename with proper mime)
+function txtToMd(text) {
+  return new Blob([text], { type: 'text/markdown' });
+}
+
+// Markdown → HTML
+function mdToHtml(md, title) {
+  // Simple markdown parser
+  let html = md
+    .replace(/^### (.+)$/gm, '<h3>$1</h3>')
+    .replace(/^## (.+)$/gm, '<h2>$1</h2>')
+    .replace(/^# (.+)$/gm, '<h1>$1</h1>')
+    .replace(/\*\*\*(.+?)\*\*\*/g, '<strong><em>$1</em></strong>')
+    .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
+    .replace(/\*(.+?)\*/g, '<em>$1</em>')
+    .replace(/`(.+?)`/g, '<code>$1</code>')
+    .replace(/^> (.+)$/gm, '<blockquote>$1</blockquote>')
+    .replace(/^- (.+)$/gm, '<li>$1</li>')
+    .replace(/^\d+\. (.+)$/gm, '<li>$1</li>')
+    .replace(/\[(.+?)\]\((.+?)\)/g, '<a href="$2">$1</a>')
+    .replace(/\n\n/g, '</p><p>')
+    .replace(/^(?!<[h|l|b|p|u|o])(.+)$/gm, '<p>$1</p>');
+  return `<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><title>${title}</title>
+<style>body{font-family:-apple-system,sans-serif;max-width:800px;margin:40px auto;padding:0 20px;line-height:1.7;}
+code{background:#f0f0f0;padding:2px 6px;border-radius:4px;}blockquote{border-left:3px solid #ccc;margin:0;padding-left:16px;color:#666;}
+</style></head><body>${html}</body></html>`;
+}
+
+// Markdown → TXT (strip formatting)
+function mdToTxt(md) {
+  return md
+    .replace(/^#{1,6} /gm, '')
+    .replace(/\*\*\*(.+?)\*\*\*/g, '$1')
+    .replace(/\*\*(.+?)\*\*/g, '$1')
+    .replace(/\*(.+?)\*/g, '$1')
+    .replace(/`(.+?)`/g, '$1')
+    .replace(/^> /gm, '')
+    .replace(/^[-*] /gm, '• ')
+    .replace(/\[(.+?)\]\(.+?\)/g, '$1');
+}
+
+// HTML → TXT
+function htmlToTxt(html) {
+  const doc = new DOMParser().parseFromString(html, 'text/html');
+  return doc.body.innerText || doc.body.textContent || '';
+}
+
+// HTML → Markdown (basic)
+function htmlToMd(html) {
+  const doc = new DOMParser().parseFromString(html, 'text/html');
+  function nodeToMd(node) {
+    if (node.nodeType === 3) return node.textContent;
+    if (node.nodeType !== 1) return '';
+    const tag = node.tagName.toLowerCase();
+    const children = Array.from(node.childNodes).map(nodeToMd).join('');
+    switch(tag) {
+      case 'h1': return '# ' + children + '\n\n';
+      case 'h2': return '## ' + children + '\n\n';
+      case 'h3': return '### ' + children + '\n\n';
+      case 'strong': case 'b': return '**' + children + '**';
+      case 'em': case 'i': return '*' + children + '*';
+      case 'code': return '`' + children + '`';
+      case 'a': return '[' + children + '](' + node.getAttribute('href') + ')';
+      case 'p': return children + '\n\n';
+      case 'br': return '\n';
+      case 'li': return '- ' + children + '\n';
+      case 'blockquote': return '> ' + children + '\n';
+      default: return children;
+    }
+  }
+  return nodeToMd(doc.body).trim();
+}
+
+// HTML → PDF
+async function htmlToPdf(file) {
+  setProgress(20, 'Reading HTML...');
+  const html = await readAsText(file);
+  const text = htmlToTxt(html);
+  setProgress(60, 'Building PDF...');
+  return textToPDF(text);
+}
+
+// CSV → HTML table
+async function csvToHtml(file) {
+  setProgress(30, 'Parsing CSV...');
+  const text = await readAsText(file);
+  const result = Papa.parse(text, { header: false, skipEmptyLines: true });
+  setProgress(70, 'Building HTML table...');
+  if (result.data.length === 0) throw new Error('Empty CSV');
+  const headers = result.data[0];
+  const rows = result.data.slice(1);
+  const headerHtml = headers.map(h => `<th>${h}</th>`).join('');
+  const rowsHtml = rows.map(r => '<tr>' + r.map(c => `<td>${c}</td>`).join('') + '</tr>').join('\n');
+  const title = file.name.replace('.csv','');
+  return new Blob([`<!DOCTYPE html><html><head><meta charset="UTF-8"><title>${title}</title>
+<style>body{font-family:sans-serif;padding:20px;}table{border-collapse:collapse;width:100%;}
+th{background:#333;color:#fff;padding:10px 14px;text-align:left;}
+td{padding:8px 14px;border-bottom:1px solid #ddd;}tr:hover{background:#f5f5f5;}</style>
+</head><body><h2>${title}</h2><table><thead><tr>${headerHtml}</tr></thead><tbody>${rowsHtml}</tbody></table></body></html>`], { type: 'text/html' });
+}
+
+// CSV → Markdown table
+async function csvToMd(file) {
+  setProgress(30, 'Parsing CSV...');
+  const text = await readAsText(file);
+  const result = Papa.parse(text, { header: false, skipEmptyLines: true });
+  setProgress(70);
+  if (result.data.length === 0) throw new Error('Empty CSV');
+  const headers = result.data[0];
+  const rows = result.data.slice(1);
+  const sep = headers.map(() => '---').join(' | ');
+  const headerRow = headers.join(' | ');
+  const dataRows = rows.map(r => r.join(' | ')).join('\n');
+  const md = `# ${file.name.replace('.csv','')}\n\n| ${headerRow} |\n| ${sep} |\n${rows.map(r => '| ' + r.join(' | ') + ' |').join('\n')}`;
+  return new Blob([md], { type: 'text/markdown' });
+}
+
+// CSV → TXT
+async function csvToTxt(file) {
+  setProgress(40); const text = await readAsText(file); setProgress(90);
+  return new Blob([text], { type: 'text/plain' });
+}
+
+// Excel → HTML
+async function xlsxToHtml(file) {
+  setProgress(30, 'Reading Excel...');
+  const ab = await readAsArrayBuffer(file);
+  const wb = XLSX.read(ab, { type: 'array' });
+  const ws = wb.Sheets[wb.SheetNames[0]];
+  setProgress(70, 'Building HTML...');
+  const html = XLSX.utils.sheet_to_html(ws);
+  const title = file.name;
+  return new Blob([`<!DOCTYPE html><html><head><meta charset="UTF-8"><title>${title}</title>
+<style>body{font-family:sans-serif;padding:20px;}table{border-collapse:collapse;width:100%;}
+td,th{border:1px solid #ddd;padding:8px 12px;}th{background:#333;color:#fff;}</style>
+</head><body><h2>${title}</h2>${html}</body></html>`], { type: 'text/html' });
+}
+
+// Excel → Markdown
+async function xlsxToMd(file) {
+  setProgress(30); const ab = await readAsArrayBuffer(file);
+  const wb = XLSX.read(ab, { type: 'array' });
+  const ws = wb.Sheets[wb.SheetNames[0]];
+  const csv = XLSX.utils.sheet_to_csv(ws);
+  setProgress(70);
+  return csvToMd(new File([csv], file.name.replace(/\.xlsx?$/,'.csv'), { type: 'text/csv' }));
+}
+
+// Excel → TXT
+async function xlsxToTxt(file) {
+  setProgress(30); const ab = await readAsArrayBuffer(file);
+  const wb = XLSX.read(ab, { type: 'array' });
+  const ws = wb.Sheets[wb.SheetNames[0]];
+  const csv = XLSX.utils.sheet_to_csv(ws);
+  setProgress(80);
+  return new Blob([csv], { type: 'text/plain' });
+}
+
+// JSON → Excel
+async function jsonToXlsx(file) {
+  setProgress(30, 'Parsing JSON...');
+  const text = await readAsText(file);
+  const data = JSON.parse(text);
+  setProgress(70, 'Building Excel...');
+  const arr = Array.isArray(data) ? data : [data];
+  const wb = XLSX.utils.book_new();
+  const ws = XLSX.utils.json_to_sheet(arr);
+  XLSX.utils.book_append_sheet(wb, ws, 'Sheet1');
+  const ab = XLSX.write(wb, { bookType: 'xlsx', type: 'array' });
+  return new Blob([ab], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+}
+
+// JSON → HTML table
+async function jsonToHtml(file) {
+  setProgress(30); const text = await readAsText(file);
+  const data = JSON.parse(text);
+  setProgress(60);
+  const arr = Array.isArray(data) ? data : [data];
+  if (arr.length === 0) throw new Error('Empty JSON array');
+  const keys = Object.keys(arr[0]);
+  const headerHtml = keys.map(k => `<th>${k}</th>`).join('');
+  const rowsHtml = arr.map(row => '<tr>' + keys.map(k => `<td>${row[k] !== undefined ? row[k] : ''}</td>`).join('') + '</tr>').join('\n');
+  const title = file.name;
+  return new Blob([`<!DOCTYPE html><html><head><meta charset="UTF-8"><title>${title}</title>
+<style>body{font-family:sans-serif;padding:20px;}table{border-collapse:collapse;width:100%;}
+th{background:#333;color:#fff;padding:10px;}td{padding:8px;border-bottom:1px solid #ddd;}</style>
+</head><body><h2>${title}</h2><table><thead><tr>${headerHtml}</tr></thead><tbody>${rowsHtml}</tbody></table></body></html>`], { type: 'text/html' });
+}
+
+// JSON → TXT (pretty print)
+async function jsonToTxt(file) {
+  setProgress(40); const text = await readAsText(file);
+  const data = JSON.parse(text);
+  setProgress(90);
+  return new Blob([JSON.stringify(data, null, 2)], { type: 'text/plain' });
+}
+
+// JSON → YAML
+async function jsonToYaml(file) {
+  setProgress(40); const text = await readAsText(file);
+  const data = JSON.parse(text);
+  setProgress(70);
+  function toYaml(obj, indent = 0) {
+    const pad = ' '.repeat(indent);
+    if (obj === null) return 'null';
+    if (typeof obj === 'string') return obj.includes(':') ? `"${obj}"` : obj;
+    if (typeof obj !== 'object') return String(obj);
+    if (Array.isArray(obj)) return obj.map(v => pad + '- ' + toYaml(v, indent + 2)).join('\n');
+    return Object.entries(obj).map(([k,v]) => {
+      const val = (typeof v === 'object' && v !== null) ? '\n' + toYaml(v, indent + 2) : ' ' + toYaml(v, indent);
+      return pad + k + ':' + val;
+    }).join('\n');
+  }
+  return new Blob([toYaml(data)], { type: 'text/yaml' });
+}
+
+// YAML → JSON
+async function yamlToJson(file) {
+  setProgress(30); const text = await readAsText(file);
+  setProgress(60);
+  // Simple YAML parser for flat/nested objects
+  function parseYaml(yaml) {
+    const lines = yaml.split('\n');
+    const root = {};
+    const stack = [{ obj: root, indent: -1 }];
+    lines.forEach(line => {
+      if (!line.trim() || line.trim().startsWith('#')) return;
+      const indent = line.search(/\S/);
+      const match = line.trim().match(/^([^:]+):\s*(.*)$/);
+      if (!match) return;
+      const [, key, val] = match;
+      while (stack.length > 1 && stack[stack.length-1].indent >= indent) stack.pop();
+      const parent = stack[stack.length-1].obj;
+      if (val) {
+        parent[key.trim()] = isNaN(val) ? (val==='true'?true:val==='false'?false:val==='null'?null:val) : Number(val);
+      } else {
+        const child = {};
+        parent[key.trim()] = child;
+        stack.push({ obj: child, indent });
+      }
+    });
+    return root;
+  }
+  const data = parseYaml(text);
+  setProgress(90);
+  return new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+}
+
+// XML → JSON
+async function xmlToJson(file) {
+  setProgress(30); const text = await readAsText(file);
+  setProgress(60);
+  const parser = new DOMParser();
+  const doc = parser.parseFromString(text, 'application/xml');
+  function nodeToObj(node) {
+    if (node.nodeType === 3) return node.textContent.trim();
+    const obj = {};
+    Array.from(node.attributes || []).forEach(a => obj['@'+a.name] = a.value);
+    Array.from(node.childNodes).forEach(child => {
+      if (child.nodeType === 3 && child.textContent.trim()) { obj['#text'] = child.textContent.trim(); return; }
+      if (child.nodeType !== 1) return;
+      const val = nodeToObj(child);
+      if (obj[child.nodeName]) {
+        if (!Array.isArray(obj[child.nodeName])) obj[child.nodeName] = [obj[child.nodeName]];
+        obj[child.nodeName].push(val);
+      } else obj[child.nodeName] = val;
+    });
+    return obj;
+  }
+  const result = { [doc.documentElement.nodeName]: nodeToObj(doc.documentElement) };
+  setProgress(90);
+  return new Blob([JSON.stringify(result, null, 2)], { type: 'application/json' });
+}
+
+// XML → TXT
+async function xmlToTxt(file) {
+  setProgress(40); const text = await readAsText(file);
+  const doc = new DOMParser().parseFromString(text, 'application/xml');
+  setProgress(80);
+  return new Blob([doc.documentElement.textContent], { type: 'text/plain' });
+}
+
+// RTF → TXT (strip RTF codes)
+async function rtfToTxt(file) {
+  setProgress(30); const text = await readAsText(file);
+  setProgress(60);
+  const plain = text
+    .replace(/\\[a-z]+\d* ?/g, '')
+    .replace(/[{}]/g, '')
+    .replace(/\\/g, '\\')
+    .trim();
+  return new Blob([plain], { type: 'text/plain' });
+}
+
+// RTF → HTML
+async function rtfToHtml(file) {
+  setProgress(30); const text = await readAsText(file);
+  const plain = text.replace(/\\[a-z]+\d* ?/g,'').replace(/[{}]/g,'').trim();
+  const paras = plain.split('\n').map(l => `<p>${l}</p>`).join('\n');
+  setProgress(80);
+  return new Blob([`<!DOCTYPE html><html><head><meta charset="UTF-8"><title>${file.name}</title>
+<style>body{font-family:Georgia,serif;max-width:800px;margin:40px auto;line-height:1.7;}</style>
+</head><body>${paras}</body></html>`], { type: 'text/html' });
+}
+
+// Image → ICO (simple 32x32)
+async function imageToIco(file) {
+  setProgress(30, 'Loading image...');
+  const url = await readAsDataURL(file);
+  return new Promise((res, rej) => {
+    const img = new Image(); img.onload = () => {
+      const canvas = document.getElementById('hiddenCanvas');
+      canvas.width = 32; canvas.height = 32;
+      const ctx = canvas.getContext('2d');
+      ctx.drawImage(img, 0, 0, 32, 32);
+      setProgress(80);
+      canvas.toBlob(blob => res(blob), 'image/png');
+    };
+    img.onerror = rej; img.src = url;
+  });
+}
+
+// Image → Base64 TXT
+async function imageToBase64(file) {
+  setProgress(40);
+  const url = await readAsDataURL(file);
+  setProgress(85);
+  const b64 = url;
+  return new Blob([b64], { type: 'text/plain' });
+}
+
+// Image → SVG wrapper
+async function imageToSvg(file) {
+  setProgress(30, 'Loading image...');
+  const url = await readAsDataURL(file);
+  return new Promise((res, rej) => {
+    const img = new Image(); img.onload = () => {
+      setProgress(80);
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${img.width}" height="${img.height}">
+  <image href="${url}" width="${img.width}" height="${img.height}"/>
+</svg>`;
+      res(new Blob([svg], { type: 'image/svg+xml' }));
+    };
+    img.onerror = rej; img.src = url;
+  });
+}
+
+// PDF → SVG (first page as SVG paths via canvas)
+async function pdfToSvg(file) {
+  setProgress(20, 'Loading PDF...');
+  pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+  const ab = await readAsArrayBuffer(file);
+  const pdf = await pdfjsLib.getDocument({ data: ab }).promise;
+  const page = await pdf.getPage(1);
+  const vp = page.getViewport({ scale: 1.5 });
+  const canvas = document.getElementById('hiddenCanvas');
+  canvas.width = vp.width; canvas.height = vp.height;
+  const ctx = canvas.getContext('2d');
+  ctx.fillStyle = '#fff'; ctx.fillRect(0,0,canvas.width,canvas.height);
+  await page.render({ canvasContext: ctx, viewport: vp }).promise;
+  setProgress(80, 'Encoding SVG...');
+  const dataUrl = canvas.toDataURL('image/png');
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="${vp.width}" height="${vp.height}">
+  <image xlink:href="${dataUrl}" width="${vp.width}" height="${vp.height}"/>
+</svg>`;
+  return new Blob([svg], { type: 'image/svg+xml' });
+}
+
+// SVG → TXT (source code)
+async function svgToTxt(file) {
+  setProgress(50); const text = await readAsText(file); setProgress(90);
+  return new Blob([text], { type: 'text/plain' });
+}
+
+// SVG → PDF
+async function svgToPdf(file) {
+  setProgress(30, 'Loading SVG...');
+  const url = await readAsDataURL(file);
+  return new Promise((res, rej) => {
+    const img = new Image(); img.onload = async () => {
+      setProgress(60);
+      const canvas = document.getElementById('hiddenCanvas');
+      canvas.width = img.width || 800; canvas.height = img.height || 600;
+      const ctx = canvas.getContext('2d');
+      ctx.fillStyle = '#fff'; ctx.fillRect(0,0,canvas.width,canvas.height);
+      ctx.drawImage(img, 0, 0);
+      const imgBlob = await new Promise(r => canvas.toBlob(r, 'image/jpeg', 0.9));
+      const imgFile = new File([imgBlob], 'temp.jpg', { type: 'image/jpeg' });
+      setProgress(80);
+      res(await imageToPDF(imgFile));
+    };
+    img.onerror = rej; img.src = url;
+  });
+}
+
+// ICO → PNG
+async function icoToPng(file) {
+  setProgress(30); const url = await readAsDataURL(file);
+  return new Promise((res, rej) => {
+    const img = new Image(); img.onload = () => {
+      const canvas = document.getElementById('hiddenCanvas');
+      canvas.width = img.width || 32; canvas.height = img.height || 32;
+      canvas.getContext('2d').drawImage(img, 0, 0);
+      setProgress(80);
+      canvas.toBlob(res, 'image/png');
+    };
+    img.onerror = rej; img.src = url;
+  });
+}
+
+// MD → PDF
+async function mdToPdf(file) {
+  setProgress(20); const text = await readAsText(file);
+  const plain = mdToTxt(text);
+  setProgress(60);
+  return textToPDF(plain);
+}
+
+
+
+function toggleAccordion() {
+  const body = document.getElementById('accordionBody');
+  const arrow = document.getElementById('accordionArrow');
+  const isOpen = body.classList.contains('open');
+  body.classList.toggle('open', !isOpen);
+  arrow.classList.toggle('open', !isOpen);
+}
+
+// ═══════════════════════════════════════════════
+// INIT
+// ═══════════════════════════════════════════════
+function init() {
+  // Apply saved settings
+  if (!settings.dark) document.body.classList.add('light');
+  document.getElementById('darkToggle').classList.toggle('on', settings.dark);
+  document.getElementById('autoDownloadToggle').classList.toggle('on', settings.autoDownload);
+  document.getElementById('saveHistoryToggle').classList.toggle('on', settings.saveHistory);
+  if (settings.quality) document.getElementById('qualitySelect').value = settings.quality;
+  renderBatchList();
+}
+
+init();
+
+// ── OVERRIDE UI FUNCTIONS FOR iOS STYLE ──
+
+function switchTab(id, el) {
+  document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('view-'+id).classList.add('active');
+  el.classList.add('active');
+  if (id === 'history') renderHistory();
+  if (id === 'settings') updateStorage();
+  // Scroll to top
+  document.querySelector('.content').scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function toggleAccordion() {
+  const body = document.getElementById('accordionBody');
+  const arrow = document.getElementById('accordionArrow');
+  const isOpen = body.classList.contains('open');
+  body.classList.toggle('open', !isOpen);
+  arrow.classList.toggle('open', !isOpen);
+}
+
+function openTool(id) {
+  document.getElementById('sheet-'+id).classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+function closeOverlay(id) {
+  document.getElementById(id).classList.remove('open');
+  document.body.style.overflow = '';
+}
+function closeSheet(e, id) {
+  if (e.target === document.getElementById(id)) closeOverlay(id);
+}
+
+// iOS-style file card
+function processFile(file) {
+  currentFile = file;
+  selectedFormat = null;
+  const ext = getExt(file.name);
+  document.getElementById('filePreview').style.display = 'flex';
+  document.getElementById('fileIconWrap').textContent = getIcon(ext);
+  document.getElementById('fileExtLabel').textContent = ext.toUpperCase().slice(0,5);
+  document.getElementById('fileName').textContent = file.name;
+  document.getElementById('fileSize').textContent = fmtSize(file.size) + ' · ' + ext.toUpperCase();
+  document.getElementById('noFileHint').style.display = 'none';
+  document.getElementById('dropZone').style.display = 'none';
+
+  const conversions = CONVERSIONS[ext];
+  if (!conversions || conversions.length === 0) {
+    document.getElementById('convertOptions').style.display = 'block';
+    document.getElementById('convertList').innerHTML = '';
+    document.getElementById('convertStatus').innerHTML = `<div class="banner banner-warning"><span>⚠️</span><span><strong>.${ext}</strong> is not yet supported. Try PDF, images, CSV, Excel, Word, JSON, or XML files.</span></div>`;
+    document.getElementById('btnConvert').disabled = true;
+    return;
+  }
+
+  document.getElementById('convertOptions').style.display = 'block';
+  document.getElementById('convertStatus').innerHTML = '';
+  document.getElementById('progressWrap').style.display = 'none';
+  document.getElementById('btnConvert').disabled = true;
+
+  const list = document.getElementById('convertList');
+  list.innerHTML = conversions.map((c,i) => `
+    <div class="format-row" onclick="selectConversion(this,'${c.to}')" data-idx="${i}">
+      <span class="format-row-from">${ext.toUpperCase()}</span>
+      <span class="format-row-arrow">›</span>
+      <span class="format-row-to">${c.to.toUpperCase()}</span>
+      <span class="format-row-desc">${c.desc}</span>
+      <span class="format-row-check">✓</span>
+    </div>
+  `).join('');
+}
+
+function selectConversion(el, fmt) {
+  document.querySelectorAll('.format-row').forEach(r => r.classList.remove('selected'));
+  el.classList.add('selected');
+  selectedFormat = fmt;
+  document.getElementById('btnConvert').disabled = false;
+  document.getElementById('convertStatus').innerHTML = '';
+}
+
+function clearFile() {
+  currentFile = null; selectedFormat = null;
+  document.getElementById('filePreview').style.display = 'none';
+  document.getElementById('convertOptions').style.display = 'none';
+  document.getElementById('noFileHint').style.display = 'block';
+  document.getElementById('dropZone').style.display = 'block';
+  document.getElementById('fileInput').value = '';
+}
+
+function showStatus(type, msg) {
+  const map = { success:'banner-success', error:'banner-error', info:'banner-info', warning:'banner-warning' };
+  document.getElementById('convertStatus').innerHTML = `<div class="banner ${map[type]||'banner-info'}" style="margin-bottom:12px">${msg}</div>`;
+}
+
+function showProgress(show, text) {
+  document.getElementById('progressWrap').style.display = show ? 'block' : 'none';
+  if (text) document.getElementById('progressText').textContent = text;
+  if (!show) setProgress(0);
+}
+
+function toast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 3000);
+}
+
+// iOS-style batch
+function renderBatchList() {
+  const empty = document.getElementById('batchEmpty');
+  const controls = document.getElementById('batchControls');
+  const list = document.getElementById('batchList');
+  if (batchFiles.length === 0) {
+    empty.style.display = 'block'; controls.style.display = 'none'; list.innerHTML = ''; return;
+  }
+  empty.style.display = 'none'; controls.style.display = 'block';
+  list.innerHTML = batchFiles.map((b,i) => `
+    <div class="batch-file-item">
+      <span class="batch-file-icon">${getIcon(getExt(b.file.name))}</span>
+      <span class="batch-file-name">${b.file.name}</span>
+      <span class="batch-file-status">${b.status==='done'?'✅':b.status==='fail'?'❌':'⏳'}</span>
+      <button class="batch-file-remove" onclick="batchFiles.splice(${i},1);renderBatchList()">✕</button>
+    </div>
+  `).join('');
+  const exts = [...new Set(batchFiles.map(b => getExt(b.file.name)))];
+  const fmts = new Set();
+  exts.forEach(e => { if (CONVERSIONS[e]) CONVERSIONS[e].forEach(c => fmts.add(c.to)); });
+  document.getElementById('batchFormatBtns').innerHTML = [...fmts].map(f =>
+    `<button class="format-chip" onclick="selectBatchFmt(this,'${f}')" data-fmt="${f}">${f.toUpperCase()}</button>`
+  ).join('');
+}
+
+function selectBatchFmt(el, fmt) {
+  document.querySelectorAll('.format-chip').forEach(b => b.classList.remove('selected'));
+  el.classList.add('selected');
+  batchTargetFmt = fmt;
+}
+
+// iOS-style history
+function renderHistory() {
+  const list = document.getElementById('historyList');
+  const empty = document.getElementById('historyEmpty');
+  const btn = document.getElementById('btnClearHistory');
+  const total = history.length;
+  const success = history.filter(h => h.status === 'done').length;
+  const fail = history.filter(h => h.status === 'fail').length;
+  document.getElementById('statTotal').textContent = total;
+  document.getElementById('statSuccess').textContent = success;
+  document.getElementById('statFailed').textContent = fail;
+  if (total === 0) { empty.style.display = 'block'; list.innerHTML = ''; btn.style.display = 'none'; return; }
+  empty.style.display = 'none'; btn.style.display = 'flex';
+  list.innerHTML = history.map(h => `
+    <div class="history-item">
+      <span class="history-file-icon">${getIcon(getExt(h.name))}</span>
+      <div class="history-info">
+        <div class="history-name">${h.name}</div>
+        <div class="history-meta">→ ${h.out.toUpperCase()} · ${h.size ? fmtSize(h.size) : ''} · ${timeAgo(h.time)}</div>
+      </div>
+      <span class="history-badge ${h.status==='done'?'badge-done':'badge-fail'}">${h.status==='done'?'Done':'Failed'}</span>
+    </div>
+  `).join('');
+}
+
+// iOS-style metadata display
+async function handleMetadata(e) {
+  const file = e.target.files[0]; if (!file) return;
+  const ext = getExt(file.name);
+  let rows = [
+    ['Name', file.name],
+    ['Size', fmtSize(file.size) + ` (${file.size.toLocaleString()} bytes)`],
+    ['Type', file.type || 'Unknown'],
+    ['Extension', '.' + ext.toUpperCase()],
+    ['Modified', new Date(file.lastModified).toLocaleString()],
+  ];
+  if (['png','jpg','jpeg','webp'].includes(ext)) {
+    const url = await readAsDataURL(file);
+    await new Promise(res => {
+      const img = new Image(); img.onload = () => {
+        rows.push(['Dimensions', img.width + ' × ' + img.height + ' px']);
+        rows.push(['Aspect Ratio', (img.width/img.height).toFixed(2) + ':1']);
+        res();
+      }; img.src = url;
+    });
+  }
+  document.getElementById('metaResult').innerHTML = `
+    <div style="margin-top:12px;background:var(--surface2);border-radius:var(--r-sm);overflow:hidden;border:0.5px solid var(--border)">
+      ${rows.map(([k,v]) => `
+        <div class="meta-row" style="padding:12px 16px;border-bottom:0.5px solid var(--border)">
+          <span class="meta-key">${k}</span>
+          <span class="meta-val">${v}</span>
+        </div>`).join('')}
+    </div>`;
+}
+
+// Dark mode override
+function toggleDark() {
+  settings.dark = !settings.dark;
+  document.getElementById('darkToggle').classList.toggle('on', settings.dark);
+  document.body.classList.toggle('light', !settings.dark);
+  saveSettings();
+}
+
+// Re-run init with iOS overrides
+init();
+</script>
+
+
+</body></html>
